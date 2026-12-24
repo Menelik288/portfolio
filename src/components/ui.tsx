@@ -1,6 +1,7 @@
-import { useRef, type ReactNode } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { motion, useReducedMotion, useSpring } from 'framer-motion'
 import { site } from '../data/content'
+import { FIDEL } from '../lib/fidel'
 
 export function PlaceholderTag({ show = true, label = 'Placeholder content' }: { show?: boolean; label?: string }) {
   if (!site.showPlaceholderTags || !show) return null
@@ -8,26 +9,24 @@ export function PlaceholderTag({ show = true, label = 'Placeholder content' }: {
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   intro,
   placeholder,
+  className = '',
 }: {
-  eyebrow: string
   title: string
   intro?: string
   placeholder?: boolean
+  className?: string
 }) {
   return (
-    <header className="mb-12 max-w-2xl md:mb-16">
-      <p data-reveal className="eyebrow flex flex-wrap items-center gap-3">
-        {eyebrow} <PlaceholderTag show={!!placeholder} />
-      </p>
-      <h2 data-reveal className="h-section">
+    <header className={`mb-14 md:mb-20 ${className}`}>
+      <PlaceholderTag show={!!placeholder} />
+      <h2 data-split className="h-section max-w-[12ch]">
         {title}
       </h2>
       {intro && (
-        <p data-reveal className="mt-5 text-muted">
+        <p data-reveal className="mt-6 max-w-md text-lg text-muted">
           {intro}
         </p>
       )}
@@ -35,31 +34,69 @@ export function SectionHeading({
   )
 }
 
-/** Card that tilts a few degrees toward the pointer. */
-export function TiltCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
+/** Pulls its child toward the pointer. */
+export function Magnetic({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
   const reduce = useReducedMotion()
-  const rx = useSpring(useMotionValue(0), { stiffness: 220, damping: 18 })
-  const ry = useSpring(useMotionValue(0), { stiffness: 220, damping: 18 })
+  const x = useSpring(0, { stiffness: 200, damping: 14 })
+  const y = useSpring(0, { stiffness: 200, damping: 14 })
   return (
-    <motion.div
+    <motion.span
       ref={ref}
-      className={className}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      whileHover={{ y: -6 }}
+      className={`inline-block ${className}`}
+      style={{ x, y }}
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== 'mouse' || !ref.current) return
         const r = ref.current.getBoundingClientRect()
-        ry.set(((e.clientX - r.left) / r.width - 0.5) * 12)
-        rx.set(-((e.clientY - r.top) / r.height - 0.5) * 12)
+        x.set((e.clientX - r.left - r.width / 2) * 0.3)
+        y.set((e.clientY - r.top - r.height / 2) * 0.4)
       }}
       onPointerLeave={() => {
-        rx.set(0)
-        ry.set(0)
+        x.set(0)
+        y.set(0)
       }}
     >
       {children}
-    </motion.div>
+    </motion.span>
+  )
+}
+
+/** Text that resolves out of Ge'ez letters when its link is hovered or focused. */
+export function Decode({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    const el = ref.current
+    const host = el?.closest('a, button')
+    if (!el || !host || reduce) return
+    let timer = 0
+    const run = () => {
+      clearInterval(timer)
+      let step = 0
+      timer = window.setInterval(() => {
+        step += 0.5
+        el.textContent = [...text]
+          .map((ch, i) => (i < step || ch === ' ' ? ch : FIDEL[(Math.random() * FIDEL.length) | 0]))
+          .join('')
+        if (step >= text.length) clearInterval(timer)
+      }, 28)
+    }
+    host.addEventListener('pointerenter', run)
+    host.addEventListener('focus', run)
+    return () => {
+      clearInterval(timer)
+      host.removeEventListener('pointerenter', run)
+      host.removeEventListener('focus', run)
+    }
+  }, [text, reduce])
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      {/* Holds the width and is what assistive tech reads */}
+      <span className="opacity-0">{text}</span>
+      <span ref={ref} aria-hidden="true" className="absolute inset-0 text-center">
+        {text}
+      </span>
+    </span>
   )
 }
 
@@ -72,7 +109,7 @@ export function Thumb({ src, hue, label, className = '' }: { src: string | null;
       aria-label={`${label} — placeholder image`}
       className={`relative flex h-full w-full items-center justify-center overflow-hidden ${className}`}
       style={{
-        background: `radial-gradient(120% 90% at 20% 10%, hsl(${(hue % 30) + 15} 95% 50% / .6), transparent 60%), linear-gradient(135deg, #1a1a1a, #0b0b0b)`,
+        background: `radial-gradient(120% 90% at 20% 10%, hsl(${(hue % 30) + 15} 95% 50% / .6), transparent 60%), linear-gradient(135deg, #12302a, #07110f)`,
       }}
     >
       <div
@@ -83,7 +120,7 @@ export function Thumb({ src, hue, label, className = '' }: { src: string | null;
           backgroundSize: '32px 32px',
         }}
       />
-      <span className="relative font-sans font-semibold text-xs tracking-[0.3em] text-white/70 uppercase">Image placeholder</span>
+      <span className="relative text-sm text-white/70">Image placeholder</span>
     </div>
   )
 }

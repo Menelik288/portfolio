@@ -14,9 +14,9 @@ export default function Testimonials() {
   const go = (d: number) => setI((v) => (v + d + n) % n)
 
   return (
-    <section ref={ref} id="testimonials" className="section section-alt">
+    <section ref={ref} id="testimonials" data-tone="night" className="section">
       <div className="container-x">
-        <SectionHeading eyebrow="Testimonials" title="What people say." placeholder={testimonials.some((x) => x.placeholder)} />
+        <SectionHeading title="What people say." placeholder={testimonials.some((x) => x.placeholder)} />
         <div data-reveal className="card relative p-8 md:p-14" role="region" aria-roledescription="carousel" aria-label="Testimonials">
           <Quote size={40} className="text-accent/40" aria-hidden="true" />
           <div className="mt-6 min-h-[220px] md:min-h-[190px]" aria-live="polite">
@@ -35,7 +35,7 @@ export default function Testimonials() {
                   {t.logo ? (
                     <img src={t.logo} alt={`${t.company} logo`} className="h-10 w-auto" />
                   ) : (
-                    <span className="grid size-11 place-items-center rounded-full bg-surface-2 font-sans font-semibold text-[9px] text-muted" aria-hidden="true">
+                    <span className="grid size-11 place-items-center rounded-full bg-surface-2 font-semibold text-[9px] text-muted" aria-hidden="true">
                       LOGO
                     </span>
                   )}

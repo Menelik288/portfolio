@@ -32,8 +32,8 @@ legally required; the metadata below is kept for historical record.
 - The previously used `GLB/Astronaut by Poly by Google` model is **CC-BY 3.0** and is no
   longer used; it was replaced with the CC0 astronaut above so the site carries no
   attribution obligation.
-- The robot head in the hero's bottom-right corner is not a model file: it is built
-  from `three` primitives in `src/three/RobotHead.tsx`.
+- Only `astronaut.glb` is loaded at the moment (`src/three/stage/Drifter.tsx`). Every other
+  shape on the site is generated as particles in `src/three/stage/forms.ts`.
 - Models from the Solar System pack are display pieces on a cradle. The cradle is
   hidden at runtime by `DISPLAY_MODELS` in `src/three/lib/glbPaths.ts`; craft from the
   other packs reuse the same material names for real hull parts and are left alone.

@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { projects, type Project } from '../data/content'
+import { lockScroll } from '../lib/scroll'
 import { useReveal } from '../lib/useReveal'
 import { PlaceholderTag, SectionHeading, Thumb } from './ui'
 
@@ -17,7 +18,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     closeRef.current?.focus()
-    document.body.style.overflow = 'hidden'
+    lockScroll(true)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       if (e.key !== 'Tab' || !panel.current) return
@@ -31,7 +32,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      lockScroll(false)
       prev?.focus()
     }
   }, [onClose])
@@ -40,7 +41,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
   return (
     <motion.div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 backdrop-blur-sm md:items-center md:p-8"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 md:items-center md:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -51,7 +52,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
-        className="card relative max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-b-none md:rounded-2xl"
+        data-lenis-prevent
+        className="relative max-h-[92svh] w-full max-w-5xl overflow-y-auto rounded-t-3xl bg-surface md:rounded-3xl"
         initial={{ y: 48, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 32, opacity: 0 }}
@@ -63,7 +65,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           type="button"
           onClick={onClose}
           aria-label="Close project details"
-          className="absolute top-4 right-4 z-10 grid size-11 place-items-center rounded-full border border-line bg-bg/80 text-ink hover:border-accent hover:text-accent"
+          className="absolute top-4 right-4 z-10 icon-btn bg-bg"
         >
           <X size={18} />
         </button>
@@ -76,37 +78,25 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         </div>
         <div className="p-6 md:p-10">
           <PlaceholderTag show={!!project.placeholder} />
-          <h3 id="project-modal-title" className="mt-3 text-3xl font-semibold md:text-4xl">
+          <h3 id="project-modal-title" className="h-item mt-2">
             {project.title}
           </h3>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {project.tags.map((t, i) => (
-              <li key={i} className="chip">
-                {t}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-3 text-muted">{project.tags.join(', ')}</p>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <div>
-              <h4 className="eyebrow">Problem</h4>
+              <h4 className="label">Problem</h4>
               <p className="mt-3 text-muted">{project.problem}</p>
             </div>
             <div>
-              <h4 className="eyebrow">Solution</h4>
+              <h4 className="label">Solution</h4>
               <p className="mt-3 text-muted">{project.solution}</p>
             </div>
             <div>
-              <h4 className="eyebrow">Stack</h4>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {project.stack.map((s, i) => (
-                  <li key={i} className="chip">
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              <h4 className="label">Stack</h4>
+              <p className="mt-3 text-muted">{project.stack.join(', ')}</p>
             </div>
             <div>
-              <h4 className="eyebrow">Results</h4>
+              <h4 className="label">Results</h4>
               <ul className="mt-3 space-y-2 text-muted">
                 {project.results.map((r, i) => (
                   <li key={i} className="flex gap-3">
@@ -138,104 +128,104 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   )
 }
 
+/** Screenshots you scrub through by moving the pointer across them. */
+function Peek({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const [shot, setShot] = useState(0)
+  const shots = project.gallery.length ? project.gallery : [null]
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      aria-label={`Quick look at ${project.title}`}
+      className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-surface-2 lg:aspect-auto lg:h-full"
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return
+        const r = e.currentTarget.getBoundingClientRect()
+        setShot(Math.min(shots.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * shots.length))))
+      }}
+      onPointerLeave={() => setShot(0)}
+    >
+      <span data-shot className="absolute inset-0 block origin-left scale-110">
+        {shots.map((g, i) => (
+          <span
+            key={i}
+            className="absolute inset-0 block transition-[clip-path] duration-700 ease-out-3"
+            style={{ clipPath: i <= shot ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)' }}
+          >
+            <Thumb src={g} hue={project.hue} label={i ? '' : project.title} className="object-left-top" />
+          </span>
+        ))}
+      </span>
+      {shots.length > 1 && (
+        <span aria-hidden="true" className="absolute inset-x-5 bottom-5 flex gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          {shots.map((_, i) => (
+            <span key={i} className={`h-1 flex-1 rounded-full transition-colors ${i === shot ? 'bg-[#ff6a00]' : 'bg-white/45'}`} />
+          ))}
+        </span>
+      )}
+    </button>
+  )
+}
+
 export default function Projects() {
   const ref = useReveal<HTMLElement>()
-  const pin = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLUListElement>(null)
-  const bar = useRef<HTMLDivElement>(null)
+  const deck = useRef<HTMLUListElement>(null)
   const [open, setOpen] = useState<Project | null>(null)
 
-  // Desktop: pin the section and translate the track sideways as the page scrolls.
-  // Mobile / reduced motion: the track is a native swipeable scroller instead.
+  // Cards pin and stack (CSS sticky); as the next one slides over, the one beneath sinks back.
   useEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      const t = track.current!
-      const distance = () => Math.max(0, t.scrollWidth - t.parentElement!.clientWidth)
-      gsap.to(t, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pin.current,
-          start: 'top top',
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => bar.current && gsap.set(bar.current, { scaleX: self.progress }),
-        },
+      const items = gsap.utils.toArray<HTMLElement>(':scope > li', deck.current)
+      items.forEach((li, i) => {
+        gsap.fromTo(
+          li.querySelector('[data-shot]'),
+          { yPercent: -5 },
+          { yPercent: 5, ease: 'none', scrollTrigger: { trigger: li, start: 'top bottom', end: 'bottom top', scrub: true } },
+        )
+        const next = items[i + 1]
+        if (!next) return
+        const st = { trigger: next, start: 'top bottom', end: 'top 12%', scrub: true }
+        gsap.to(li.querySelector('article'), { scale: 0.9, rotateX: -7, y: -30, ease: 'none', scrollTrigger: st })
+        gsap.to(li.querySelector('[data-shade]'), { opacity: 0.72, ease: 'none', scrollTrigger: { ...st } })
       })
     })
     return () => mm.revert()
   }, [])
 
   return (
-    <section ref={ref} id="work" className="overflow-hidden">
-      <div ref={pin} className="flex min-h-svh flex-col justify-center py-20 lg:pt-[88px] lg:pb-6 [&_header]:lg:!mb-8">
-        <div className="container-x">
-          <SectionHeading
-            eyebrow="03 — Featured work"
-            title="Selected projects."
-            placeholder={projects.some((p) => p.placeholder)}
-          />
-        </div>
-        <div className="container-x max-lg:!px-0">
-          <ul
-            ref={track}
-            className="flex gap-5 will-change-transform max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto max-lg:px-5 max-lg:pb-4 md:gap-8"
-          >
-            {projects.map((p, i) => (
-              <li key={p.slug} className="w-[82vw] max-w-[460px] shrink-0 snap-center lg:w-[460px]">
-                <article className="card group relative h-full overflow-hidden transition-colors hover:border-accent/60">
-                  <div className="aspect-[16/9] overflow-hidden">
-                    <Thumb
-                      src={p.thumbnail}
-                      hue={p.hue}
-                      label={p.title}
-                      className="transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-6 md:p-7">
-                    <div className="flex items-center justify-between">
-                      <span className="font-sans font-semibold text-xs text-muted">
-                        {String(i + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-                      </span>
-                      <ArrowUpRight size={18} className="text-muted transition-colors group-hover:text-accent" />
-                    </div>
-                    <h3 className="mt-3 text-2xl font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setOpen(p)}
-                        className="text-left after:absolute after:inset-0 after:content-['']"
-                        aria-haspopup="dialog"
-                      >
-                        {p.title}
-                      </button>
-                    </h3>
-                    <p className="mt-2 text-sm text-muted">{p.summary}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {p.tags.map((t, j) => (
-                        <li key={j} className="chip">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      to={`/work/${p.slug}`}
-                      className="link-underline relative z-10 mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent"
-                    >
-                      Case study <ArrowRight size={14} />
+    <section ref={ref} id="work" data-tone="night" data-stop="wave" data-dim="0.55" className="section">
+      <div className="container-x">
+        <SectionHeading title="Selected projects." placeholder={projects.some((p) => p.placeholder)} />
+        <ul ref={deck} className="space-y-6 lg:space-y-[14svh]">
+          {projects.map((p) => (
+            <li key={p.slug} className="lg:sticky lg:top-[12svh] lg:[perspective:1400px]">
+              <article className="relative grid origin-top gap-6 overflow-hidden rounded-3xl bg-surface p-3 md:p-4 lg:h-[78svh] lg:grid-cols-[1.55fr_1fr] lg:gap-10">
+                <Peek project={p} onOpen={() => setOpen(p)} />
+                <div className="flex flex-col p-3 pb-5 lg:py-8 lg:pr-8 lg:pl-0">
+                  <p className="text-muted">{p.tags.join(', ')}</p>
+                  <h3 className="h-item mt-4 !text-[clamp(2rem,1rem+2.7vw,3.6rem)] break-words">{p.title}</h3>
+                  <p className="mt-5 text-lg">{p.summary}</p>
+                  <ul className="mt-6 space-y-2 border-t border-line pt-5 text-muted max-lg:hidden [@media(max-height:760px)]:hidden">
+                    {p.results.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-auto">
+                    <Link to={`/work/${p.slug}`} className="btn btn-primary">
+                      Case study <ArrowRight size={18} />
                     </Link>
+                    <button type="button" onClick={() => setOpen(p)} aria-haspopup="dialog" className="link-line font-semibold">
+                      Quick look
+                    </button>
                   </div>
-                </article>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 hidden h-px bg-line lg:block" aria-hidden="true">
-            <div ref={bar} className="h-full origin-left scale-x-0 bg-accent" />
-          </div>
-        </div>
+                </div>
+                <div data-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-bg opacity-0" />
+              </article>
+            </li>
+          ))}
+        </ul>
       </div>
       <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </section>

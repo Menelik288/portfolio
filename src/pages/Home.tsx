@@ -8,7 +8,7 @@ import Services from '../components/Services'
 import TechStack from '../components/TechStack'
 import Testimonials from '../components/Testimonials'
 import Timeline from '../components/Timeline'
-import { prefersReducedMotion } from '../lib/env'
+import { scrollToTarget } from '../lib/scroll'
 import { useSeo } from '../lib/useSeo'
 
 export default function Home() {
@@ -33,7 +33,8 @@ export default function Home() {
 
     if (!hash) return
     const t = setTimeout(() => {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      const el = document.getElementById(hash.slice(1))
+      if (el) scrollToTarget(el)
     }, 60)
     return () => clearTimeout(t)
   }, [hash, key])

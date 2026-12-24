@@ -1,18 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Moon, Sun, X } from 'lucide-react'
+import { AnimatePresence, motion, useScroll } from 'framer-motion'
+import { Contrast, Menu, X } from 'lucide-react'
 import { nav, site } from '../data/content'
+import { lockScroll } from '../lib/scroll'
 import type { Theme } from '../lib/theme'
+import { Decode } from './ui'
 
-export default function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
+export default function Nav({ theme, onToggleTheme, active }: { theme: Theme; onToggleTheme: () => void; active: string }) {
   const { pathname } = useLocation()
-  const [scrolled, setScrolled] = useState(false)
+  const { scrollYProgress } = useScroll()
+  const [hidden, setHidden] = useState(false)
+  const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
-  const overHero = pathname === '/' && !scrolled
+  const lastY = useRef(0)
 
+  // Slides away going down, comes back going up
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40)
+    const on = () => {
+      const y = window.scrollY
+      setSolid(y > 60)
+      if (Math.abs(y - lastY.current) > 6) {
+        setHidden(y > lastY.current && y > 300)
+        lastY.current = y
+      }
+    }
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
@@ -21,114 +33,103 @@ export default function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTh
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    lockScroll(true)
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('keydown', esc)
     return () => {
-      document.body.style.overflow = ''
+      lockScroll(false)
       window.removeEventListener('keydown', esc)
     }
   }, [open])
 
-  const themeBtn = (
-    <button
-      type="button"
-      onClick={onToggleTheme}
-      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-      className="grid size-11 place-items-center rounded-full border border-line/60 bg-surface/30 backdrop-blur-md text-ink transition-all hover:border-accent hover:text-accent hover:bg-surface/50 shadow-sm"
-    >
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
-  )
-
   return (
     <>
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
-        overHero ? 'border-b border-transparent bg-transparent' : 'border-b border-line/50 bg-bg/60 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.1)]'
-      }`}
-    >
-      <div className="container-x flex h-[72px] items-center justify-between">
-        <Link to="/" className="flex items-center gap-3 font-sans font-semibold text-ink" aria-label={`${site.name} — home`}>
-          <img
-            src="/profile.jpeg"
-            alt={site.name}
-            className="size-9 rounded-full object-cover border border-accent/40 shadow-xs"
-          />
-          <span className="hidden sm:inline">{site.name}</span>
-        </Link>
-
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {nav.map((n) => (
-            <Link
-              key={n.hash}
-              to={`/#${n.hash}`}
-              className="rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-ink"
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          {themeBtn}
-          <Link to="/#contact" className="btn btn-primary hidden !min-h-11 lg:inline-flex">
-            Let’s talk
+      <header
+        onFocus={() => setHidden(false)}
+        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-out-3 ${hidden && !open ? '-translate-y-full' : ''}`}
+      >
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 -z-10 bg-bg transition-opacity duration-300 ${solid || open ? 'opacity-95' : 'opacity-0'}`}
+        />
+        <div className="container-x flex h-[72px] items-center justify-between">
+          <Link to="/" className="flex items-center gap-3 font-semibold" aria-label={`${site.name}, home`}>
+            <img src="/profile.jpeg" alt="" className="size-10 rounded-full object-cover object-[50%_20%]" />
+            <span className="hidden sm:inline">{site.name}</span>
           </Link>
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-full border border-line text-ink lg:hidden"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-    </header>
 
-      {/* Rendered outside <header>: its backdrop-filter would otherwise trap position:fixed children */}
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+            {nav.map((n) => {
+              const on = pathname === '/' && active === n.hash
+              return (
+                <Link
+                  key={n.hash}
+                  to={`/#${n.hash}`}
+                  aria-current={on ? 'true' : undefined}
+                  className={`relative rounded-full px-4 py-2 font-medium ${on ? 'text-bg' : 'text-ink'}`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 -z-10 rounded-full bg-accent"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <Decode text={n.label} />
+                </Link>
+              )
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'orange' : 'dark'} theme`}
+              className="icon-btn hover:rotate-180"
+            >
+              <Contrast size={20} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn lg:hidden"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+        <motion.div aria-hidden="true" className="h-[3px] origin-left bg-accent" style={{ scaleX: scrollYProgress }} />
+      </header>
+
       <AnimatePresence>
         {open && (
-          <>
-            <motion.div
-              key="scrim"
-              className="fixed inset-0 top-[72px] z-40 bg-black/60 lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
-            />
-            <motion.nav
-              key="menu"
-              id="mobile-menu"
-              aria-label="Mobile"
-              className="fixed top-[72px] right-0 bottom-0 z-40 flex w-[min(320px,85vw)] flex-col gap-1 border-l border-line bg-surface p-6 lg:hidden"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {nav.map((n, i) => (
-                <motion.div
-                  key={n.hash}
-                  initial={{ opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.08 + i * 0.04 }}
-                >
-                  <Link
-                    to={`/#${n.hash}`}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-3 font-sans text-xl font-medium text-ink hover:text-accent"
-                  >
-                    {n.label}
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.nav>
-          </>
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile"
+            className="fixed inset-0 z-40 flex flex-col justify-end bg-bg px-5 pt-24 pb-10 lg:hidden"
+            initial={{ clipPath: 'circle(0% at calc(100% - 42px) 36px)' }}
+            animate={{ clipPath: 'circle(150% at calc(100% - 42px) 36px)' }}
+            exit={{ clipPath: 'circle(0% at calc(100% - 42px) 36px)' }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {nav.map((n, i) => (
+              <motion.div
+                key={n.hash}
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Link to={`/#${n.hash}`} onClick={() => setOpen(false)} className="h-section block py-1.5">
+                  {n.label}
+                </Link>
+              </motion.div>
+            ))}
+          </motion.nav>
         )}
       </AnimatePresence>
     </>

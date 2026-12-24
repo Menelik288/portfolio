@@ -1,39 +1,64 @@
-import { Box, LayoutDashboard, Server, Sparkles } from 'lucide-react'
+import { useEffect } from 'react'
+import gsap from 'gsap'
 import { services, type ServiceIcon } from '../data/content'
 import { useReveal } from '../lib/useReveal'
-import { SectionHeading, TiltCard } from './ui'
+import { SectionHeading } from './ui'
 
-const icons: Record<ServiceIcon, typeof Box> = { layout: LayoutDashboard, server: Server, box: Box, sparkles: Sparkles }
+/** The 3D form that stands for each service. */
+const form: Record<ServiceIcon, string> = { layout: 'browser', box: 'phone', server: 'database', sparkles: 'hub' }
 
 export default function Services() {
   const ref = useReveal<HTMLElement>()
+
+  // Phones: the text holds under the shape, then fades before it would cross it
+  useEffect(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(max-width: 1023px)', () => {
+      gsap.utils.toArray<HTMLElement>('[data-step]', ref.current).forEach((el) =>
+        gsap.to(el, {
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: el.parentElement, start: 'bottom 74%', end: 'bottom 60%', scrub: true },
+        }),
+      )
+    })
+    return () => mm.revert()
+  }, [ref])
+
   return (
-    <section ref={ref} id="services" className="section section-alt">
+    <section ref={ref} id="services" data-tone="ember" className="pt-24 md:pt-40">
       <div className="container-x">
         <SectionHeading
-          eyebrow="02 — Services"
           title="What I can do for you."
           intro="One developer who can take a product from idea to production, or slot into your team wherever the gap is."
+          className="!mb-0"
         />
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((s, i) => {
-            const Icon = icons[s.icon]
-            return (
-              <li key={s.title} data-reveal>
-                <TiltCard className="card group h-full p-7 transition-colors hover:border-accent/60">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-xl bg-surface-2 text-accent">
-                      <Icon size={22} />
-                    </span>
-                    <span className="font-sans font-semibold text-xs text-muted">0{i + 1}</span>
-                  </div>
-                  <h3 className="mt-8 text-xl font-semibold">{s.title}</h3>
-                  <p className="mt-3 text-sm text-muted">{s.text}</p>
-                </TiltCard>
+        <div className="grid lg:grid-cols-[1fr_1.15fr] lg:gap-10">
+          {/* The particles build each service here while the text scrolls past */}
+          <div aria-hidden="true" className="sticky top-0 h-[52svh] lg:order-2 lg:h-svh">
+            <div id="service-form" className="absolute inset-x-0 top-[22%] h-[68%] lg:top-[19%] lg:h-[62%]" />
+          </div>
+          <ul className="lg:order-1">
+            {services.map((s) => (
+              <li
+                key={s.title}
+                data-stop={form[s.icon]}
+                data-anchor="#service-form"
+                data-dim="0.95"
+                className="min-h-[95svh] lg:flex lg:min-h-svh lg:items-center"
+              >
+                <div data-step className="max-lg:sticky max-lg:top-[56svh]">
+                  <h3 data-split className="h-item !text-[clamp(2.5rem,1.2rem+4.4vw,6rem)]">
+                    {s.title}
+                  </h3>
+                  <p data-reveal className="mt-5 max-w-md text-xl leading-normal text-ink">
+                    {s.text}
+                  </p>
+                </div>
               </li>
-            )
-          })}
-        </ul>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )

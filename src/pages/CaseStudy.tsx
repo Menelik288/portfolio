@@ -22,23 +22,19 @@ export default function CaseStudy() {
   ]
 
   return (
-    <article ref={ref} className="pt-[72px]">
+    <article ref={ref} data-tone="night" data-stop="wave" data-dim="0.5" className="pt-[72px]">
       <header className="container-x py-14 md:py-20">
-        <Link to="/#work" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent">
+        <Link to="/#work" className="mt-4 inline-flex items-center gap-2 text-muted hover:text-accent">
           <ArrowLeft size={14} /> All projects
         </Link>
-        <p className="eyebrow mt-10 flex items-center gap-3">
-          Case study <PlaceholderTag show={!!p.placeholder} />
-        </p>
-        <h1 className="mt-4 text-[clamp(2.5rem,1.6rem+4.5vw,5rem)] font-bold">{p.title}</h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted">{p.summary}</p>
-        <ul className="mt-6 flex flex-wrap gap-2">
-          {p.tags.map((t, j) => (
-            <li key={j} className="chip">
-              {t}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12">
+          <PlaceholderTag show={!!p.placeholder} />
+        </div>
+        <h1 key={p.slug} data-split className="h-section max-w-[14ch]">
+          {p.title}
+        </h1>
+        <p className="mt-8 max-w-2xl text-xl">{p.summary}</p>
+        <p className="mt-4 text-muted">{p.tags.join(', ')}</p>
         <div className="mt-8 flex flex-wrap gap-4">
           {p.liveUrl && (
             <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
@@ -53,14 +49,14 @@ export default function CaseStudy() {
         </div>
       </header>
       <div className="container-x">
-        <div data-reveal className="aspect-[16/8] overflow-hidden rounded-2xl border border-line">
+        <div data-reveal className="aspect-[16/8] overflow-hidden rounded-3xl">
           <Thumb src={p.thumbnail} hue={p.hue} label={`${p.title} hero image`} />
         </div>
       </div>
       {p.gallery.length > 1 && (
         <div className="container-x mt-5 grid gap-5 sm:grid-cols-2">
           {p.gallery.slice(1).map((g) => (
-            <div key={g} data-reveal className="aspect-[16/9] overflow-hidden rounded-2xl border border-line">
+            <div key={g} data-reveal className="aspect-[16/9] overflow-hidden rounded-3xl">
               <Thumb src={g} hue={p.hue} label={`${p.title} screenshot`} />
             </div>
           ))}
@@ -68,21 +64,18 @@ export default function CaseStudy() {
       )}
       <div className="container-x section grid gap-12 lg:grid-cols-[240px_1fr]">
         <aside data-reveal>
-          <h2 className="eyebrow">Stack</h2>
-          <ul className="mt-4 flex flex-wrap gap-2 lg:flex-col lg:items-start">
-            {p.stack.map((s, j) => (
-              <li key={j} className="chip">
-                {s}
-              </li>
+          <h2 className="label">Stack</h2>
+          <ul className="mt-4 text-lg text-muted">
+            {p.stack.map((s) => (
+              <li key={s}>{s}</li>
             ))}
           </ul>
         </aside>
         <div className="max-w-2xl space-y-14">
-          {sections.map(([title, text], n) => (
+          {sections.map(([title, text]) => (
             <section key={title} data-reveal>
-              <p className="font-sans font-semibold text-xs text-muted">0{n + 1}</p>
-              <h2 className="mt-2 text-3xl font-semibold">{title}</h2>
-              <p className="mt-4 text-muted">{text}</p>
+              <h2 className="h-item">{title}</h2>
+              <p className="mt-5 text-lg text-muted">{text}</p>
             </section>
           ))}
         </div>
@@ -90,16 +83,16 @@ export default function CaseStudy() {
       <nav aria-label="More projects" className="border-t border-line">
         <div className="container-x grid sm:grid-cols-2">
           <Link to={`/work/${prev.slug}`} className="group py-10 sm:border-r sm:border-line sm:pr-8">
-            <span className="flex items-center gap-2 text-sm text-muted">
+            <span className="flex items-center gap-2 text-muted">
               <ArrowLeft size={14} /> Previous
             </span>
-            <span className="mt-2 block font-display text-2xl font-semibold group-hover:text-accent">{prev.title}</span>
+            <span className="mt-2 block h-item !text-[clamp(1.5rem,1rem+2vw,3rem)] group-hover:text-accent">{prev.title}</span>
           </Link>
           <Link to={`/work/${next.slug}`} className="group py-10 sm:pl-8 sm:text-right">
-            <span className="flex items-center gap-2 text-sm text-muted sm:justify-end">
+            <span className="flex items-center gap-2 text-muted sm:justify-end">
               Next <ArrowRight size={14} />
             </span>
-            <span className="mt-2 block font-display text-2xl font-semibold group-hover:text-accent">{next.title}</span>
+            <span className="mt-2 block h-item !text-[clamp(1.5rem,1rem+2vw,3rem)] group-hover:text-accent">{next.title}</span>
           </Link>
         </div>
       </nav>
