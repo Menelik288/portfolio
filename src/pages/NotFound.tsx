@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <section data-tone="night" data-stop="disk" data-anchor="#lost" className="relative container-x flex min-h-svh flex-col items-start justify-center">
       <div id="lost" aria-hidden="true" className="absolute top-[14svh] right-[8vw] h-[70svh] w-[70svh]" />
-      <p className="font-name text-[clamp(5rem,3rem+12vw,12rem)] leading-none text-accent">
+      <p className="font-extrabold [font-stretch:75%] text-[clamp(5rem,3rem+12vw,12rem)] leading-none text-accent">
         404
       </p>
       <h1 className="mt-4 h-item">Signal lost.</h1>

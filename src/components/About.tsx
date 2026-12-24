@@ -21,7 +21,7 @@ function Stat({ value, suffix, label, detail }: { value: number; suffix: string;
 
   return (
     <li ref={ref} data-reveal className="grid grid-cols-[minmax(8rem,auto)_1fr] items-center gap-6 border-t border-line py-6 md:grid-cols-[17rem_1fr]">
-      <p className="font-name text-[clamp(2.25rem,1.4rem+2.4vw,4rem)] leading-none text-accent tabular-nums">
+      <p className="text-[clamp(3rem,2rem+3vw,5.5rem)] font-extrabold [font-stretch:75%] leading-none text-accent tabular-nums">
         {n}
         {suffix}
       </p>

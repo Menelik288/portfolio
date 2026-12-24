@@ -51,7 +51,7 @@ export default function Hero() {
       />
 
       <div className="container-x relative">
-        <h1 aria-label={site.name} className="name-display text-[min(11.6vw,13rem)] whitespace-nowrap md:text-[min(12.4vw,13rem)]">
+        <h1 aria-label={site.name} className="name-display text-[min(23.5vw,30svh)] md:text-[min(19vw,32svh)]">
           {lines.map((l) => (
             <span key={l} className="name-line" aria-hidden="true">
               {[...l].map((ch, i) => (

@@ -9,7 +9,6 @@
 @property --color-danger { syntax: "<color>"; inherits: true; initial-value: #ff7a6b; }
 @property --color-ink { syntax: "<color>"; inherits: true; initial-value: #f6efe2; }
 @property --color-muted { syntax: "<color>"; inherits: true; initial-value: #a9bdb5; }
-@property --name-shadow { syntax: "<color>"; inherits: true; initial-value: #ff6a00; }
 
 @theme {
   --color-bg: #07110f;
@@ -20,17 +19,15 @@
   --color-danger: #ff7a6b;
   --color-ink: #f6efe2;
   --color-muted: #a9bdb5;
-  --font-name: "Rammetto One", "Arial Black", Impact, sans-serif;
   --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-sans);
   --ease-out-3: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --name-shadow: #ff6a00;
   transition:
     --color-bg 0.8s, --color-surface 0.8s, --color-surface-2 0.8s, --color-line 0.8s, --color-accent 0.8s,
-    --color-danger 0.8s, --color-ink 0.8s, --color-muted 0.8s, --name-shadow 0.8s;
+    --color-danger 0.8s, --color-ink 0.8s, --color-muted 0.8s;
 }
 
 /* The orange half of the page. src/lib/scroll.ts sets data-tone per section. */
@@ -43,7 +40,6 @@
   --color-danger: #6d0b0b;
   --color-ink: #160800;
   --color-muted: #461b00;
-  --name-shadow: #fff3e2;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -143,12 +139,14 @@ h1, h2, h3, h4 { line-height: 1; text-wrap: balance; }
   .field:focus { border-color: var(--color-accent); }
 }
 
-/* The name keeps its heavy face and hard offset shadow */
+/* The name: the heading face at full weight. Never wraps, so nowrap must sit
+   here to beat the text-wrap rule on h1. */
 .name-display {
-  font-family: var(--font-name);
-  font-weight: 400;
-  line-height: 0.95;
-  text-shadow: 0.045em 0.045em 0 var(--name-shadow);
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.015em;
+  line-height: 0.86;
+  white-space: nowrap;
 }
 .name-line { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.08em; }
 .name-line > span { display: inline-block; will-change: transform; }
