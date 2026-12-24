@@ -42,12 +42,12 @@ export default function Hero() {
       <div
         id="planet"
         aria-hidden="true"
-        className="planet-fallback absolute top-[9svh] left-1/2 h-[52svh] w-[52svh] max-md:-translate-x-1/2 md:top-[4svh] md:left-auto md:right-[7vw] md:h-[86svh] md:w-[86svh]"
+        className="planet-fallback absolute top-[64px] left-1/2 h-[max(170px,100svh-475px)] w-[max(170px,100svh-475px)] max-md:-translate-x-1/2 md:top-[5svh] md:left-auto md:right-[7vw] md:h-[min(72svh,80vw)] md:w-[min(72svh,80vw)]"
       />
       <div
         data-drifter
         aria-hidden="true"
-        className="absolute top-[18svh] left-[30%] h-[34svh] w-[40%] md:top-[14svh] md:right-[14vw] md:left-auto md:h-[52svh] md:w-[34vw]"
+        className="absolute top-[100px] left-[32%] h-[max(120px,(100svh-475px)*0.68)] w-[40%] md:top-[13svh] md:right-[12vw] md:left-auto md:h-[46svh] md:w-[34vw]"
       />
 
       <div className="container-x relative">
@@ -62,7 +62,7 @@ export default function Hero() {
             </span>
           ))}
         </h1>
-        <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-[auto_1fr_auto] md:items-end md:gap-12">
+        <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[auto_1fr_auto] lg:items-end lg:gap-12">
           <p data-hero className="text-2xl leading-tight font-bold text-accent md:text-3xl">
             {site.role}
           </p>
