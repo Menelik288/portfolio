@@ -97,7 +97,7 @@ export default function Contact() {
   return (
     <section ref={ref} id="contact" data-tone="night" data-stop="disk" data-anchor="#disk" className="section relative overflow-x-clip">
       <div id="disk" aria-hidden="true" className="absolute top-[7svh] left-1/2 h-[36svh] w-[36svh] -translate-x-1/2 md:top-[4svh] md:left-[72%] md:h-[70svh] md:w-[70svh]" />
-      <div data-drifter aria-hidden="true" className="absolute top-[12svh] right-[4vw] h-[16svh] w-[16svh] md:top-[10svh] md:right-[8vw] md:h-[24svh]" />
+      <div data-drifter="float" aria-hidden="true" className="absolute top-[12svh] right-[4vw] h-[16svh] w-[16svh] md:top-[10svh] md:right-[8vw] md:h-[24svh]" />
       <div className="container-x relative">
         <SectionHeading
           title="Have a project in mind?"

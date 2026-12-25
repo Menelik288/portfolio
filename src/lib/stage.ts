@@ -6,7 +6,7 @@
  *   data-stop="planet"      the field becomes this form when the element scrolls in
  *   data-anchor="#id"       …and sits exactly over this element (default: the viewport)
  *   data-dim="0.4"          …at this opacity
- *   data-drifter            the astronaut floats here
+ *   data-drifter            the astronaut sits here with a laptop; ="float" lets them drift and wave
  *   data-ufo                the saucer hovers here; with data-ufo="beam" it lights the element up
  */
 const cache = { at: 0, stops: [] as HTMLElement[], drifters: [] as HTMLElement[], ufo: [] as HTMLElement[] }
