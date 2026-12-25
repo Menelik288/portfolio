@@ -6,10 +6,10 @@
 export const FORMS = {
   planet: { layer: 0, kind: 0, tilt: [0.32, 0, 0.3], spin: 0.09, sway: 0 },
   portrait: { layer: 1, kind: 4, tilt: [0, 0, 0], spin: 0, sway: 0 },
-  browser: { layer: 2, kind: 0, tilt: [0.08, -0.42, 0], spin: 0, sway: 0.28 },
-  phone: { layer: 3, kind: 0, tilt: [0.06, 0.45, 0.08], spin: 0, sway: 0.4 },
-  database: { layer: 4, kind: 0, tilt: [0.42, 0, 0], spin: 0.25, sway: 0 },
-  hub: { layer: 5, kind: 0, tilt: [0.25, 0, 0.12], spin: 0.2, sway: 0 },
+  browser: { layer: 2, kind: 5, tilt: [0.12, -0.24, 0], spin: 0, sway: 0.2, half: 1.55 },
+  phone: { layer: 3, kind: 6, tilt: [0.08, 0.35, 0.08], spin: 0, sway: 0.35, half: 1.05 },
+  database: { layer: 4, kind: 7, tilt: [0.42, 0, 0], spin: 0.25, sway: 0, half: 1.12 },
+  hub: { layer: 5, kind: 8, tilt: [0.25, 0, 0.12], spin: 0.2, sway: 0, half: 1.15 },
   wave: { layer: 6, kind: 1, tilt: [0.32, 0, 0], spin: 0, sway: 0.03 },
   tower: { layer: 7, kind: 0, tilt: [0.16, 0.5, 0], spin: 0.16, sway: 0 },
   slabs: { layer: 8, kind: 3, tilt: [0.5, 0.7, 0], spin: 0, sway: 0.16 },
@@ -65,6 +65,10 @@ const ball = (c: V3, r: number, v: number, gain = 3): Prim => ({
     return [c[0] + r * s * Math.cos(a), c[1] + r * u, c[2] + r * s * Math.sin(a), v]
   },
 })
+
+/** Tags prims with a part number, which the shader uses to move them on their own. */
+const part = (id: number, ...prims: Prim[]): Prim[] =>
+  prims.map(({ w, at }) => ({ w, at: () => { const [x, y, z, v] = at(); return [x, y, z, v + id * 2] } }))
 
 function fill(out: Float32Array, layer: number, n: number, prims: Prim[]) {
   const cum: number[] = []
@@ -127,35 +131,45 @@ function planet(): Prim[] {
 
 function browser(): Prim[] {
   const p: Prim[] = []
-  for (const z of [-0.05, 0.05]) p.push(...outline(-1.25, -0.82, 2.5, 1.64, z, 0.55, 1.5))
-  p.push(panel(-1.25, 0.62, 2.5, 0.2, 0.05, 0.4, 5))
-  for (let i = 0; i < 3; i++) p.push(ball([-1.13 + i * 0.12, 0.72, 0.08], 0.034, 0.98, 12))
-  p.push(panel(-1.25, -0.82, 2.5, 1.44, -0.05, 0.06, 0.8))
-  p.push(...outline(-1.13, 0.0, 1.35, 0.5, 0.2, 0.8, 1.2), panel(-1.13, 0.0, 1.35, 0.5, 0.2, 0.5, 5))
-  for (let i = 0; i < 4; i++) p.push(panel(0.38, 0.42 - i * 0.13, 0.7 - (i % 2) * 0.2, 0.045, 0.14, 0.85, 8))
+  for (const z of [-0.05, 0.05]) p.push(...outline(-1.25, -0.82, 2.5, 1.64, z, 0.95, 2.2))
+  p.push(panel(-1.25, 0.62, 2.5, 0.2, 0.05, 0.6, 6))
+  for (let i = 0; i < 3; i++) p.push(...part(7, ball([-1.13 + i * 0.12, 0.72, 0.08], 0.034, 0.98, 14)))
+  p.push(panel(-1.25, -0.82, 2.5, 1.44, -0.05, 0.06, 0.5))
+  p.push(...part(1, ...outline(-1.13, 0.0, 1.35, 0.5, 0.2, 0.95, 1.4), panel(-1.13, 0.0, 1.35, 0.5, 0.2, 0.5, 6)))
+  for (let i = 0; i < 4; i++) p.push(...part(2, panel(0.38, 0.42 - i * 0.13, 0.7 - (i % 2) * 0.2, 0.045, 0.14, 0.95, 12)))
   for (let i = 0; i < 3; i++) {
     const x = -1.13 + i * 0.77
-    const z = 0.28 + i * 0.1
-    p.push(...outline(x, -0.68, 0.68, 0.54, z, 0.95, 1.2), panel(x, -0.68, 0.68, 0.54, z, 0.3 + i * 0.16, 3.5))
+    p.push(...part(3 + i, ...outline(x, -0.68, 0.68, 0.54, 0.25, 1, 1.6), panel(x, -0.68, 0.68, 0.54, 0.25, 0.6, 6)))
   }
+  // Cursor arrow, tip at the origin
+  p.push(...part(6, { w: 1.1, at: () => {
+    const t = Math.sqrt(R())
+    const q = R()
+    return [t * q * 0.28, -t * (0.4 - q * 0.12), jit(0.02), 1]
+  } }, line([0.1, -0.3, 0], [0.18, -0.48, 0], 1, 3), line([0.12, -0.3, 0], [0.2, -0.47, 0], 1, 3)))
   return p
 }
 
 function phone(): Prim[] {
   const p: Prim[] = []
-  for (const z of [-0.07, 0.07]) p.push(...outline(-0.5, -1, 1, 2, z, 0.6, 2))
-  for (const [x, y] of [[-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1]]) p.push(line([x, y, -0.07], [x, y, 0.07], 0.6, 2))
-  p.push(panel(-0.5, -1, 1, 2, -0.07, 0.08, 1.6))
-  p.push(panel(-0.14, 0.87, 0.28, 0.05, 0.08, 0.95, 12))
-  p.push(panel(-0.4, 0.2, 0.8, 0.56, 0.12, 0.5, 6), ...outline(-0.4, 0.2, 0.8, 0.56, 0.12, 0.9))
+  for (const z of [-0.07, 0.07]) p.push(...outline(-0.52, -1, 1.04, 2, z, 0.95, 2.6))
+  for (const [x, y] of [[-0.52, -1], [0.52, -1], [-0.52, 1], [0.52, 1]]) p.push(line([x, y, -0.07], [x, y, 0.07], 0.95, 3))
+  p.push(panel(-0.5, -1, 1, 2, -0.07, 0.08, 1))
+  p.push(panel(-0.14, 0.87, 0.28, 0.05, 0.08, 0.95, 14))
+  // The feed: three posts, 0.5 apart, that the shader scrolls in a loop
   for (let i = 0; i < 3; i++) {
-    const y = 0.0 - i * 0.22
-    p.push(ball([-0.32, y, 0.12], 0.06, 0.9, 8), panel(-0.2, y, 0.5, 0.04, 0.12, 0.8, 9), panel(-0.2, y - 0.07, 0.34, 0.03, 0.12, 0.35, 9))
+    const y = -0.7 + i * 0.5
+    p.push(...part(1,
+      panel(-0.42, y + 0.12, 0.84, 0.24, 0.1, 0.6 + i * 0.12, 12),
+      ball([-0.35, y + 0.045, 0.1], 0.045, 1, 12),
+      panel(-0.25, y + 0.055, 0.6, 0.03, 0.1, 0.95, 12),
+      panel(-0.25, y + 0.005, 0.38, 0.03, 0.1, 0.6, 12),
+    ))
   }
-  for (let i = 0; i < 4; i++) p.push(ball([-0.33 + i * 0.22, -0.84, 0.1], 0.04, i ? 0.35 : 0.98, 10))
+  for (let i = 0; i < 4; i++) p.push(...part(i ? 0 : 4, ball([-0.33 + i * 0.22, -0.87, 0.1], 0.042, 0.8, 12)))
   // Notifications lifting off the glass
-  p.push(...outline(0.1, 0.5, 0.78, 0.26, 0.42, 1, 1.4), panel(0.1, 0.5, 0.78, 0.26, 0.42, 0.6, 5))
-  p.push(...outline(-0.92, -0.42, 0.7, 0.24, 0.5, 1, 1.4), panel(-0.92, -0.42, 0.7, 0.24, 0.5, 0.45, 5))
+  p.push(...part(2, ...outline(0.02, 0.42, 0.9, 0.3, 0.46, 1, 1.6), panel(0.02, 0.42, 0.9, 0.3, 0.46, 0.7, 8)))
+  p.push(...part(3, ...outline(-0.95, -0.45, 0.82, 0.28, 0.52, 1, 1.6), panel(-0.95, -0.45, 0.82, 0.28, 0.52, 0.7, 8)))
   return p
 }
 
@@ -163,31 +177,40 @@ function database(): Prim[] {
   const p: Prim[] = []
   for (let i = 0; i < 3; i++) {
     const y = -0.62 + i * 0.62
-    const h = 0.4
-    const r = 0.66
-    p.push(ring(y - h / 2, r, 0.7, 1.6), ring(y + h / 2, r, 0.95, 2), ring(y + h / 2, r * 0.55, 0.5, 1))
-    p.push({ w: 5, at: () => { const a = R() * TAU; return [Math.cos(a) * r, y + jit(h), Math.sin(a) * r, 0.22 + 0.3 * +(Math.sin(a * 24) > 0.4)] } })
-    p.push({ w: 2.4, at: () => { const a = R() * TAU; const q = Math.sqrt(R()) * r; return [Math.cos(a) * q, y + h / 2, Math.sin(a) * q, 0.45] } })
-    p.push(ball([r + 0.02, y, 0], 0.035, 1, 14))
+    const h = 0.38
+    const r = 0.68
+    p.push(...part(i + 1,
+      ring(y - h / 2, r, 0.95, 2.4), ring(y + h / 2, r, 1, 2.8), ring(y + h / 2, r * 0.55, 0.7, 1.4),
+      { w: 6, at: () => { const a = R() * TAU; return [Math.cos(a) * r, y + jit(h), Math.sin(a) * r, Math.sin(a * 16) > 0.2 ? 0.85 : 0.3] } },
+      { w: 2.2, at: () => { const a = R() * TAU; const q = Math.sqrt(R()) * r; return [Math.cos(a) * q, y + h / 2, Math.sin(a) * q, Math.sin(a * 6) > 0 ? 0.6 : 0.2] } },
+    ))
   }
-  // Requests in orbit
-  p.push(ring(-0.31, 1.0, 0.3, 0.7), ring(0.31, 1.0, 0.3, 0.7))
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; p.push(ball([Math.cos(a), i % 2 ? 0.31 : -0.31, Math.sin(a)], 0.045, 0.98, 14)) }
+  // Requests in orbit, one ring each way
+  for (const [id, y] of [[4, -0.31], [5, 0.31]]) {
+    p.push(...part(id, ring(y, 1.05, 0.5, 0.9)))
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; p.push(...part(id, ball([Math.cos(a) * 1.05, y, Math.sin(a) * 1.05], 0.055, 1, 14))) }
+  }
+  // Packets climbing through the middle and up the sides
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU
+    const y = ((i * 0.618) % 1) * 2.1 - 1.05
+    p.push(...part(6, line([Math.cos(a) * 0.84, y, Math.sin(a) * 0.84], [Math.cos(a) * 0.84, y + 0.22, Math.sin(a) * 0.84], 1, 2.2)))
+  }
   return p
 }
 
 function hub(): Prim[] {
-  const p: Prim[] = [ball([0, 0, 0], 0.27, 0.85, 4), ring(0, 0.42, 0.5, 1.4)]
-  for (let i = 0; i < 9; i++) {
+  const gyro = (id: number, r: number) => part(id, ring(0, r, 0.9, 1.8))
+  const p: Prim[] = [...part(3, ball([0, 0, 0], 0.25, 1, 5)), ...gyro(5, 0.4), ...gyro(6, 0.5)]
+  const node = (i: number): V3 => {
     const u = 1 - (2 * (i + 0.5)) / 9
-    const a = i * 2.39996
     const s = Math.sqrt(1 - u * u)
-    const c: V3 = [s * Math.cos(a) * 0.98, u * 0.9, s * Math.sin(a) * 0.98]
-    p.push(line([0, 0, 0], c, 0.4, 0.9), ball(c, 0.09 + (i % 3) * 0.03, i % 3 ? 0.55 : 0.98, 5))
-    const n = (i + 3) % 9
-    const u2 = 1 - (2 * (n + 0.5)) / 9
-    const s2 = Math.sqrt(1 - u2 * u2)
-    p.push(line(c, [s2 * Math.cos(n * 2.39996) * 0.98, u2 * 0.9, s2 * Math.sin(n * 2.39996) * 0.98], 0.15, 0.4))
+    return [s * Math.cos(i * 2.39996) * 0.98, u * 0.9, s * Math.sin(i * 2.39996) * 0.98]
+  }
+  for (let i = 0; i < 9; i++) {
+    const c = node(i)
+    p.push(...part(1, line([0, 0, 0], c, 0.75, 1.8)), ...part(2, ball(c, 0.1 + (i % 3) * 0.035, 0.9, 6)))
+    p.push(line(c, node((i + 3) % 9), 0.45, 0.8))
   }
   return p
 }

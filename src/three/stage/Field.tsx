@@ -152,7 +152,9 @@ export default function Field({ grid, still }: { grid: [number, number]; still: 
     })
     const cur = stops[i]
     const prev = stops[Math.max(0, i - 1)]
-    let mix = i === 0 ? 1 : THREE.MathUtils.clamp((vh * 0.92 - topI) / (vh * 0.72), 0, 1)
+    // Service figures are whole by the time their text is comfortably in view
+    const span = 'half' in (FORMS[cur?.dataset.stop as FormName] ?? {}) ? 0.46 : 0.72
+    let mix = i === 0 ? 1 : THREE.MathUtils.clamp((vh * 0.92 - topI) / (vh * span), 0, 1)
     u.uFade.value = 1
     if (still) {
       // Reduced motion: cross-fade in place, nothing travels
@@ -170,12 +172,18 @@ export default function Field({ grid, still }: { grid: [number, number]; still: 
       u[`uLayer${slot}`].value = form.layer
       u[`uKind${slot}`].value = form.kind
       u[`uDim${slot}`].value = Number(el?.dataset.dim ?? (box ? 0.9 : 0.4))
-      u[`uScale${slot}`].value = ((box ? box.height : vh) / 2) * unit
+      // Service figures state their half-width, so they never run off a narrow anchor
+      const fit = 'half' in form && box ? Math.min(box.height, box.width / form.half) : box ? box.height : vh
+      u[`uScale${slot}`].value = (fit / 2) * unit
       u[`uPos${slot}`].value.set((cx - size.width / 2) * unit, -(cy - vh / 2) * unit, 0)
-      const lean = still || form.kind === 4 ? 0.06 : 0.16
+      const works = form.kind >= 5
+      const lean = still || form.kind === 4 ? 0.06 : works ? 0.38 : 0.16
+      // The service figures also swing round as their text scrolls past
+      const r = works && !still ? el!.getBoundingClientRect() : undefined
+      const swing = r ? THREE.MathUtils.clamp((r.top + r.height / 2 - vh / 2) / r.height, -1, 1) * 0.8 : 0
       tmp.e.set(
         form.tilt[0] + (still ? 0 : -stage.pointer.y * lean),
-        form.tilt[1] + form.spin * t + Math.sin(t * 0.5) * form.sway + (still ? 0 : stage.pointer.x * lean),
+        form.tilt[1] + swing + form.spin * t + Math.sin(t * 0.5) * form.sway + (still ? 0 : stage.pointer.x * lean),
         form.tilt[2],
         'ZXY',
       )

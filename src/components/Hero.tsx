@@ -4,12 +4,11 @@ import gsap from 'gsap'
 import { ArrowDown } from 'lucide-react'
 import { site } from '../data/content'
 import { prefersReducedMotion } from '../lib/env'
+import { NameFlip } from './NameFlip'
 import { Magnetic } from './ui'
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
-  const [first, ...rest] = site.name.split(' ')
-  const lines = [first, rest.join(' ')]
 
   useEffect(() => {
     if (prefersReducedMotion()) return
@@ -51,17 +50,7 @@ export default function Hero() {
       />
 
       <div className="container-x relative">
-        <h1 aria-label={site.name} className="name-display text-[min(23.5vw,30svh)] md:text-[min(19vw,32svh)]">
-          {lines.map((l) => (
-            <span key={l} className="name-line" aria-hidden="true">
-              {[...l].map((ch, i) => (
-                <span key={i} data-char>
-                  {ch}
-                </span>
-              ))}
-            </span>
-          ))}
-        </h1>
+        <NameFlip className="text-[min(23.5vw,30svh)] md:text-[min(19vw,32svh)]" />
         <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[auto_1fr_auto] lg:items-end lg:gap-12">
           <p data-hero className="text-2xl leading-tight font-bold text-accent md:text-3xl">
             {site.role}

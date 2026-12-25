@@ -148,8 +148,30 @@ h1, h2, h3, h4 { line-height: 1; text-wrap: balance; }
   line-height: 0.86;
   white-space: nowrap;
 }
-.name-line { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.08em; }
-.name-line > span { display: inline-block; will-change: transform; }
+.name-line { position: relative; display: block; width: fit-content; overflow-y: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.08em; cursor: default; user-select: none; }
+.name-line [data-char] { display: inline-block; }
+/* Hover: Latin letters roll up and out, the Amharic ones roll in from below (NameFlip.tsx) */
+.name-amharic {
+  position: absolute;
+  inset: 0;
+  color: var(--color-accent);
+  font-family: "Noto Sans Ethiopic", Kefa, Nyala, sans-serif;
+  font-size: 0.88em;
+  line-height: 0.98;
+  font-weight: 900;
+  font-stretch: 100%;
+  pointer-events: none;
+}
+.flip {
+  display: inline-block;
+  transition: transform 0.75s cubic-bezier(0.22, 1.2, 0.36, 1) var(--wait, 0ms);
+  will-change: transform;
+}
+.flip-amharic, .is-amharic .flip-latin { transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+.is-amharic .flip-amharic { transition-timing-function: cubic-bezier(0.22, 1.2, 0.36, 1); }
+.flip-amharic { transform: translateY(135%) rotate(12deg); }
+.is-amharic .flip-latin { transform: translateY(-135%) rotate(-8deg); }
+.is-amharic .flip-amharic { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, :root {

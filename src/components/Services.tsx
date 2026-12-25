@@ -36,7 +36,7 @@ export default function Services() {
         <div className="grid lg:grid-cols-[1fr_1.15fr] lg:gap-10">
           {/* The particles build each service here while the text scrolls past */}
           <div aria-hidden="true" className="sticky top-0 h-[52svh] lg:order-2 lg:h-svh">
-            <div id="service-form" className="absolute inset-x-0 top-[22%] h-[68%] lg:top-[19%] lg:h-[62%]" />
+            <div id="service-form" className="absolute inset-x-0 top-[20%] h-[72%] lg:top-[17%] lg:h-[68%]" />
           </div>
           <ul className="lg:order-1">
             {services.map((s) => (
@@ -44,7 +44,7 @@ export default function Services() {
                 key={s.title}
                 data-stop={form[s.icon]}
                 data-anchor="#service-form"
-                data-dim="0.95"
+                data-dim="1.15"
                 className="min-h-[95svh] lg:flex lg:min-h-svh lg:items-center"
               >
                 <div data-step className="max-lg:sticky max-lg:top-[56svh]">
