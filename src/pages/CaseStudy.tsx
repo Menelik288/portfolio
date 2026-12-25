@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { PlaceholderTag, Thumb } from '../components/ui'
+import Showcase from '../components/Showcase'
+import { PlaceholderTag } from '../components/ui'
 import { projects } from '../data/content'
 import { useReveal } from '../lib/useReveal'
 import { useSeo } from '../lib/useSeo'
@@ -43,21 +44,35 @@ export default function CaseStudy() {
           )}
           {p.repoUrl && (
             <a href={p.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost">
-              Source on GitHub <ArrowUpRight size={16} />
+              {p.repoLabel ?? 'Source on GitHub'} <ArrowUpRight size={16} />
+            </a>
+          )}
+          {p.extraRepo && (
+            <a href={p.extraRepo.url} target="_blank" rel="noreferrer" className="btn btn-ghost">
+              {p.extraRepo.label} <ArrowUpRight size={16} />
             </a>
           )}
         </div>
       </header>
       <div className="container-x">
-        <div data-reveal className="aspect-[16/8] overflow-hidden rounded-3xl">
-          <Thumb src={p.thumbnail} hue={p.hue} label={`${p.title} hero image`} />
+        <div data-reveal>
+          <Showcase project={p} className="mat-hero" />
         </div>
       </div>
       {p.gallery.length > 1 && (
         <div className="container-x mt-5 grid gap-5 sm:grid-cols-2">
           {p.gallery.slice(1).map((g) => (
-            <div key={g} data-reveal className="aspect-[16/9] overflow-hidden rounded-3xl">
-              <Thumb src={g} hue={p.hue} label={`${p.title} screenshot`} />
+            <div key={g} data-reveal className="aspect-video overflow-hidden rounded-3xl">
+              <img src={g} alt={`${p.title} screenshot`} loading="lazy" className="h-full w-full object-cover object-left-top" />
+            </div>
+          ))}
+        </div>
+      )}
+      {p.gallery.length > 0 && !!p.phones?.length && (
+        <div className="container-x mt-5 grid grid-cols-3 gap-3 md:gap-5">
+          {p.phones.map((g) => (
+            <div key={g} data-reveal className="aspect-[9/19] overflow-hidden rounded-2xl md:rounded-3xl">
+              <img src={g} alt={`${p.title} on a phone`} loading="lazy" className="h-full w-full object-cover object-top" />
             </div>
           ))}
         </div>

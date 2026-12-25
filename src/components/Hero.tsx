@@ -49,6 +49,12 @@ export default function Hero() {
         className="absolute top-[100px] left-[32%] h-[max(120px,(100svh-475px)*0.68)] w-[40%] md:top-[13svh] md:right-[12vw] md:left-auto md:h-[46svh] md:w-[34vw]"
       />
 
+      <div
+        data-ufo
+        aria-hidden="true"
+        className="absolute top-[96px] left-[12%] h-10 w-[84px] md:top-[17svh] md:right-[calc(7vw+min(60svh,68vw))] md:left-auto md:w-[150px]"
+      />
+
       <div className="container-x relative">
         <NameFlip className="text-[min(23.5vw,30svh)] md:text-[min(19vw,32svh)]" />
         <div className="mt-6 grid gap-6 md:mt-8 lg:grid-cols-[auto_1fr_auto] lg:items-end lg:gap-12">

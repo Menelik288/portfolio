@@ -67,6 +67,30 @@ h1, h2, h3, h4 { line-height: 1; text-wrap: balance; }
 .stage { position: fixed; inset: 0; z-index: 0; }
 .stage, .stage * { pointer-events: none !important; }
 
+/* The saucer flies over the page in its own small canvas (src/three/Ufo.tsx) */
+.ufo { position: fixed; top: 0; left: 0; z-index: 20; will-change: transform; }
+.ufo, .ufo * { pointer-events: none !important; }
+.ufo-beam {
+  position: absolute;
+  left: 50%;
+  width: 340px;
+  margin-left: -170px;
+  transform-origin: 50% 0;
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgb(255 214 150 / 0.75), rgb(255 170 80 / 0.28) 55%, rgb(255 150 50 / 0));
+}
+
+/* Coloured panels the project screenshots sit on */
+.mat { --mat-h: clamp(270px, 74vw, 520px); }
+@media (min-width: 1024px) {
+  .mat { --mat-h: clamp(380px, 35vw, 540px); }
+  .mat-lead .mat, .mat-hero { --mat-h: clamp(460px, 46vw, 720px); }
+}
+.mat-accent { background: var(--color-accent); }
+.mat-teal { background: #1f7a63; }
+.mat-cream { background: #f3e6cf; }
+.mat-amber { background: #ffb35c; }
+
 /* Without WebGL the planet is a plain gradient sphere */
 .planet-fallback {
   border-radius: 50%;

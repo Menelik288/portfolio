@@ -15,10 +15,10 @@ Deploy `dist/` to Vercel or Netlify. SPA fallbacks are included (`vercel.json`, 
 
 ## Editing content
 
-Everything on the page is driven by **`src/data/content.ts`** — name, role, bio, stats, skills, services, projects (card, modal and case-study page all read the same entry), experience, testimonials and contact links.
+Everything on the page is driven by **`src/data/content.ts`** — name, role, bio, stats, skills, services, projects (the panel in Work and the case-study page read the same entry), experience, testimonials and contact links.
 
 - Anything marked `placeholder: true` or containing `PLACEHOLDER` is dummy content. Red dashed "placeholder" tags show where it is while you run `npm run dev`. The published build hides the tags and leaves out any project or experience entry still marked `placeholder: true`.
-- **Images**: put files in `public/` and reference them by path, e.g. `about.photo = '/headshot.jpg'`, `thumbnail: '/projects/foo.jpg'`, `gallery: ['/projects/foo-1.jpg', …]`.
+- **Images**: put files in `public/` and reference them by path, e.g. `about.photo = '/headshot.jpg'`, `thumbnail: '/projects/foo.jpg'`, `gallery: ['/projects/foo-1.jpg', …]` for wide screenshots and `phones: […]` for portrait ones. `src/components/Showcase.tsx` picks the arrangement from what is there.
 - **Résumé**: add `public/resume.pdf` and set `site.resumeUrl = '/resume.pdf'`.
 - **Contact form**: `api/contact.ts` emails messages and call requests to `site.contact.email` through your own Gmail account. See "Email" under the chat assistant's setup.
 - **Tech stack**: the `techStack` groups in `content.ts` drive the Tech stack section.

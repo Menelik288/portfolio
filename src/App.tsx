@@ -6,7 +6,7 @@ import Assistant from './components/chat/Assistant'
 import Footer from './components/Footer'
 import Nav from './components/Nav'
 import { track } from './lib/analytics'
-import { hasWebGL } from './lib/env'
+import { hasWebGL, prefersReducedMotion } from './lib/env'
 import { scrollToTarget, useSectionWatch, useSmoothScroll } from './lib/scroll'
 import { watchPointer } from './lib/stage'
 import { useTheme } from './lib/theme'
@@ -18,6 +18,7 @@ ScrollTrigger.clearScrollMemory('manual')
 
 // All of three.js lives in this chunk and loads after first paint.
 const Stage = lazy(() => import('./three/stage/Stage'))
+const Ufo = lazy(() => import('./three/Ufo'))
 
 export default function App() {
   const location = useLocation()
@@ -42,6 +43,7 @@ export default function App() {
       {webgl && (
         <Suspense fallback={null}>
           <Stage />
+          {!prefersReducedMotion() && <Ufo />}
         </Suspense>
       )}
       <Nav theme={theme} onToggleTheme={toggle} active={active} />

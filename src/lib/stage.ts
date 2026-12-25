@@ -7,8 +7,9 @@
  *   data-anchor="#id"       …and sits exactly over this element (default: the viewport)
  *   data-dim="0.4"          …at this opacity
  *   data-drifter            the astronaut floats here
+ *   data-ufo                the saucer hovers here; with data-ufo="beam" it lights the element up
  */
-const cache = { at: 0, stops: [] as HTMLElement[], drifters: [] as HTMLElement[] }
+const cache = { at: 0, stops: [] as HTMLElement[], drifters: [] as HTMLElement[], ufo: [] as HTMLElement[] }
 
 function scan() {
   // Re-querying a few times a second is enough to survive route changes
@@ -17,12 +18,14 @@ function scan() {
   cache.at = now
   cache.stops = [...document.querySelectorAll<HTMLElement>('main [data-stop]')]
   cache.drifters = [...document.querySelectorAll<HTMLElement>('main [data-drifter]')]
+  cache.ufo = [...document.querySelectorAll<HTMLElement>('main [data-ufo]')]
   return cache
 }
 
 export const stage = {
   stops: () => scan().stops,
   drifters: () => scan().drifters,
+  ufoStops: () => scan().ufo,
   /** True while the page is in its orange tone. */
   ember: false,
   /** Active layer of the tech-stack form. */

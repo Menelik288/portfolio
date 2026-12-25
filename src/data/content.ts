@@ -137,12 +137,19 @@ export type Project = {
   title: string
   summary: string
   tags: string[]
-  /** Image path in /public, or null for a generated placeholder tile. */
+  /** Image path in /public. Used by the chat's project card. */
   thumbnail: string | null
+  /** Wide screenshots (16:9 or close). The first one leads. */
   gallery: string[]
-  hue: number
+  /** Portrait phone screenshots. */
+  phones?: string[]
+  /** Colour of the panel the screenshots sit on. */
+  mat: 'accent' | 'cream' | 'teal' | 'amber'
   liveUrl: string | null
   repoUrl: string | null
+  /** A second repository, when the project has one. `repoLabel` names the first. */
+  repoLabel?: string
+  extraRepo?: { label: string; url: string }
   problem: string
   solution: string
   stack: string[]
@@ -158,10 +165,13 @@ const allProjects: Project[] = [
       'A full movie, TV and anime platform on web and mobile, with accounts, watchlists and continue-watching progress.',
     tags: ['Web', 'Mobile', 'Full-stack'],
     thumbnail: '/projects/notflix-1.jpg',
-    gallery: ['/projects/notflix-1.jpg', '/projects/notflix-2.jpg', '/projects/notflix-3.jpg'],
-    hue: 0,
+    gallery: ['/projects/notflix-3.jpg', '/projects/notflix-1.jpg', '/projects/notflix-2.jpg'],
+    phones: ['/projects/notflix-app-1.jpg', '/projects/notflix-app-2.jpg', '/projects/notflix-app-3.jpg'],
+    mat: 'accent',
     liveUrl: 'https://www.notflix.pro.et/#/',
     repoUrl: 'https://github.com/Menelik288/NOTFLIX-web',
+    repoLabel: 'Web code',
+    extraRepo: { label: 'Mobile code', url: 'https://github.com/Menelik288/NOTFLIX-mobile' },
     problem:
       'Build a streaming-style browsing experience that feels premium on both web and phones, backed by live catalogue data and real user accounts.',
     solution:
@@ -182,33 +192,66 @@ const allProjects: Project[] = [
     },
   },
   {
-    slug: 'medallion-theater',
-    title: 'Medallion Theater',
+    slug: 'living-village',
+    title: 'Living Village',
     summary:
-      'A ticket reservation and management system for a theatre’s will-call desk, with a real-time seat map that prevents double booking.',
-    tags: ['Web', 'Management system', 'Dashboard'],
-    thumbnail: '/projects/medallion-1.jpg',
-    gallery: ['/projects/medallion-1.jpg', '/projects/medallion-2.jpg', '/projects/medallion-3.jpg'],
-    hue: 265,
-    liveUrl: 'https://medallion-theater.vercel.app',
-    repoUrl: 'https://github.com/Menelik288/Medallion-Theater',
+      'A real-time 3D village with day and night, four seasons and six kinds of weather. Fly over it or walk through it.',
+    tags: ['3D', 'WebGL 2.0', 'Simulation'],
+    thumbnail: '/projects/village-1.jpg',
+    gallery: ['/projects/village-1.jpg', '/projects/village-2.jpg', '/projects/village-3.jpg', '/projects/village-4.jpg'],
+    mat: 'teal',
+    liveUrl: 'https://living-village-webgl-simulation.vercel.app',
+    repoUrl: 'https://github.com/Menelik288/Living-Village-WebGL-Simulation',
     problem:
-      'Clerks and managers need to handle patrons, productions, performances, reservations and cancellations without ever selling the same seat twice.',
+      'Build a whole place that changes with time and weather, in the browser, with real geometry and hand-written shaders instead of pre-rendered images.',
     solution:
-      'A role-based React app on Supabase with a live seat map, ticket generation and printing, automated confirmation emails, and a manager dashboard with sales and operations charts.',
-    stack: ['React 19', 'Vite', 'Tailwind CSS', 'React Router', 'Supabase (PostgreSQL)', 'Zustand', 'Recharts', 'jsPDF', 'EmailJS'],
+      'A village laid out by hand and filled in procedurally, drawn with custom GLSL ES 3.00 shaders, with overview, first-person and third-person cameras.',
+    stack: ['WebGL 2.0', 'GLSL ES 3.00', 'three.js', 'React', 'Vite'],
     results: [
-      'Separate clerk and manager roles with their own workflows',
-      'Real-time seat map that blocks double booking',
-      'PDF and print-ready tickets, plus email confirmations',
+      '20 buildings, a river with a stone bridge, a lake and a mountain range',
+      'Villagers, sheep, chickens and a dog that move around the village',
+      'Time slider, wind, weather and three quality presets',
     ],
     caseStudy: {
       challenge:
-        'Will-call operations involve several clerks reserving seats at the same time. The system has to keep the seat map consistent, cover the full lifecycle from reservation to cancellation, and give managers reporting on top.',
+        'Keep one scene convincing at every hour, season and weather state, and still smooth enough to walk around in.',
       process:
-        'Built with React 19, Vite and Tailwind CSS, with React Router for navigation and Zustand for state. Supabase provides authentication, authorisation and the PostgreSQL database. Tickets are generated as PDFs with jsPDF and html2canvas and can be printed directly; EmailJS sends confirmation emails. The manager dashboard uses Recharts for sales and operations analytics.',
+        'The plan of the village is authored: a main street, a chapel square, a road over the river, a path to the orchard. Houses come from a parameterised generator that varies footprints, roofs, dormers and chimneys, and all scattering is deterministic, so the village is the same on every visit. Terrain, water, vegetation, snow, sky and particles each have their own GLSL ES 3.00 programs.',
       outcome:
-        'A deployed system with demo clerk and manager accounts, covering patrons, productions, performances, seat reservations, cancellations and reports in one interface.',
+        'A live simulation with keyboard, mouse and panel controls. Browsers without WebGL 2 get a clear compatibility screen.',
+    },
+  },
+  {
+    slug: 'parkaddis',
+    title: 'ParkAddis',
+    summary:
+      'Two parking apps that work as a pair: drivers find, reserve and pay for a spot, and parking managers check them in by QR code.',
+    tags: ['Mobile', 'React Native', 'TypeScript'],
+    thumbnail: null,
+    gallery: [],
+    phones: ['/projects/parkaddis-1.jpg', '/projects/parkaddis-3.jpg', '/projects/parkaddis-2.jpg'],
+    mat: 'cream',
+    liveUrl: null,
+    repoUrl: 'https://github.com/Menelik288/Parkaddis-mobile',
+    repoLabel: 'Driver app code',
+    extraRepo: { label: 'Manager app code', url: 'https://github.com/Menelik288/Parkaddis-Manager' },
+    problem:
+      'Drivers need to find a free parking spot and hold it before they arrive, and the people running the parking need to know who has booked, who is parked and who has paid.',
+    solution:
+      'A driver app with a map of nearby parking, reservations, a wallet and QR tickets, and a separate manager app with a ticket scanner, live sessions, occupancy and revenue. Both talk to the same REST API.',
+    stack: ['React Native', 'Expo', 'Expo Router', 'TypeScript', 'NativeWind', 'MapLibre', 'OSRM routing', 'Chapa payments'],
+    results: [
+      'Reserve by arrival time, duration and vehicle, with the fee worked out up front',
+      'QR ticket on the driver’s phone, scanned at the gate by the manager app',
+      'Payment by wallet, card or Telebirr',
+    ],
+    caseStudy: {
+      challenge:
+        'Cover both sides of a parking visit: a driver looking for a spot, and a manager handling arrivals, walk-ins without a booking, payments and how full the site is.',
+      process:
+        'Both apps are written in TypeScript with React Native, Expo and Expo Router, styled with NativeWind. The driver app uses MapLibre for the map, the device location to list nearby parking and OSRM for driving routes. A reservation takes an arrival time, a duration and a saved vehicle, then shows a price receipt; payment goes through Chapa, and a running session can be extended. The manager app scans tickets with the camera, takes manual reservations for walk-ins, and shows active sessions, occupancy and revenue.',
+      outcome:
+        'Two companion apps covering the visit from search to check-out. The code for both is public. The screenshots show the manager app with sample data.',
     },
   },
   {
@@ -219,7 +262,7 @@ const allProjects: Project[] = [
     tags: ['Web app', 'Offline-first', 'Vanilla JS'],
     thumbnail: '/projects/omnitools-1.jpg',
     gallery: ['/projects/omnitools-1.jpg', '/projects/omnitools-2.jpg', '/projects/omnitools-3.jpg'],
-    hue: 180,
+    mat: 'cream',
     liveUrl: 'https://calculator-menelik.vercel.app',
     repoUrl: 'https://github.com/Menelik288/tools-app',
     problem:
@@ -242,6 +285,66 @@ const allProjects: Project[] = [
     },
   },
   {
+    slug: 'medallion-theater',
+    title: 'Medallion Theater',
+    summary:
+      'A ticket reservation and management system for a theatre’s will-call desk, with a real-time seat map that prevents double booking.',
+    tags: ['Web', 'Management system', 'Dashboard'],
+    thumbnail: '/projects/medallion-3.jpg',
+    gallery: ['/projects/medallion-3.jpg', '/projects/medallion-1.jpg', '/projects/medallion-2.jpg'],
+    mat: 'amber',
+    liveUrl: 'https://medallion-theater.vercel.app',
+    repoUrl: 'https://github.com/Menelik288/Medallion-Theater',
+    problem:
+      'Clerks and managers need to handle patrons, productions, performances, reservations and cancellations without ever selling the same seat twice.',
+    solution:
+      'A role-based React app on Supabase with a live seat map, ticket generation and printing, automated confirmation emails, and a manager dashboard with sales and operations charts.',
+    stack: ['React 19', 'Vite', 'Tailwind CSS', 'React Router', 'Supabase (PostgreSQL)', 'Zustand', 'Recharts', 'jsPDF', 'EmailJS'],
+    results: [
+      'Separate clerk and manager roles with their own workflows',
+      'Real-time seat map that blocks double booking',
+      'PDF and print-ready tickets, plus email confirmations',
+    ],
+    caseStudy: {
+      challenge:
+        'Will-call operations involve several clerks reserving seats at the same time. The system has to keep the seat map consistent, cover the full lifecycle from reservation to cancellation, and give managers reporting on top.',
+      process:
+        'Built with React 19, Vite and Tailwind CSS, with React Router for navigation and Zustand for state. Supabase provides authentication, authorisation and the PostgreSQL database. Tickets are generated as PDFs with jsPDF and html2canvas and can be printed directly; EmailJS sends confirmation emails. The manager dashboard uses Recharts for sales and operations analytics.',
+      outcome:
+        'A deployed system with demo clerk and manager accounts, covering patrons, productions, performances, seat reservations, cancellations and reports in one interface.',
+    },
+  },
+  {
+    slug: 'traffic-signal-simulation',
+    title: 'Traffic Signal Simulation',
+    summary:
+      'A road junction where cars brake, queue and pull away like real drivers. Built twice: in WebGL for the browser and in C++ with OpenGL for the desktop.',
+    tags: ['Computer graphics', 'WebGL', 'C++'],
+    thumbnail: '/projects/traffic-1.jpg',
+    gallery: ['/projects/traffic-1.jpg', '/projects/traffic-2.jpg'],
+    mat: 'teal',
+    liveUrl: 'https://traffic-signal-simulation-azure.vercel.app',
+    repoUrl: 'https://github.com/Menelik288/traffic-signal-simulation',
+    problem:
+      'Show the building blocks of computer graphics, from drawing primitives to animation and input, in a scene people understand at a glance.',
+    solution:
+      'A two-lane road run by a traffic light, with day and night modes, live statistics and controls for light timing, speed and traffic density.',
+    stack: ['WebGL', 'JavaScript', 'GLSL', 'C++', 'OpenGL', 'FreeGLUT'],
+    results: [
+      'Cars keep a safe gap, so queues form on their own',
+      'On yellow, a car too close to stop safely keeps going',
+      'The same simulation in the browser and as a native desktop program',
+    ],
+    caseStudy: {
+      challenge:
+        'Make traffic that behaves believably without scripting each car, using only basic 2D drawing.',
+      process:
+        'The light is a three-state machine on a timer, with a manual mode. On every frame the cars in each lane are sorted front to back, and each one works out how far it may go: to the stop line, or to just behind the car ahead. It then speeds up or brakes towards that point. The scene is drawn back to front in an orthographic projection, with alpha blending for the glow of the lights and the headlight beams.',
+      outcome:
+        'A live browser version with buttons, sliders and keyboard control, and a C++ version that compiles on Linux, Windows and macOS.',
+    },
+  },
+  {
     slug: 'process-synchronization-simulator',
     title: 'Process Synchronization Simulator',
     summary:
@@ -249,7 +352,7 @@ const allProjects: Project[] = [
     tags: ['Education', 'Operating systems', 'React'],
     thumbnail: '/projects/sync-1.jpg',
     gallery: ['/projects/sync-1.jpg', '/projects/sync-2.jpg', '/projects/sync-3.jpg'],
-    hue: 215,
+    mat: 'accent',
     liveUrl: 'https://synchronization-six.vercel.app',
     repoUrl: 'https://github.com/Menelik288/Semaphores-and-Peterson-s-Algorithm',
     problem:
@@ -272,24 +375,50 @@ const allProjects: Project[] = [
     },
   },
   {
-    slug: 'parkaddis',
-    placeholder: true,
-    title: 'ParkAddis',
-    summary: 'A parking app with a companion manager app, built with React Native and Expo.',
-    tags: ['Mobile', 'React Native', 'TypeScript'],
-    thumbnail: null,
-    gallery: [],
-    hue: 145,
-    liveUrl: null,
-    repoUrl: 'https://github.com/Menelik288/Parkaddis-mobile',
-    problem: 'PLACEHOLDER — the repositories have no description yet. What problem does ParkAddis solve, and for whom?',
-    solution: 'PLACEHOLDER — what do the driver app and the manager app each do?',
-    stack: ['React Native', 'Expo', 'TypeScript', 'NativeWind'],
-    results: ['PLACEHOLDER — status, users or outcomes'],
+    slug: 'contact-profile-hub',
+    title: 'Contact Profile Hub',
+    summary: 'A small contact directory made for a web development class: add people, see them as profile cards, remove them.',
+    tags: ['Coursework', 'React'],
+    thumbnail: '/projects/contact-1.jpg',
+    gallery: ['/projects/contact-1.jpg'],
+    mat: 'amber',
+    liveUrl: 'https://contact-profile-web-ii.vercel.app',
+    repoUrl: 'https://github.com/Menelik288/contact-profile-web-II-',
+    problem: 'A class assignment on React components and props.',
+    solution: 'One reusable contact card, fed by props, with a form that adds new people to the directory.',
+    stack: ['React', 'Vite', 'JavaScript', 'CSS3'],
+    results: ['Add and remove contacts', 'Every card is the same component with different props'],
     caseStudy: {
-      challenge: 'PLACEHOLDER — context and goals of ParkAddis.',
-      process: 'PLACEHOLDER — how you built it.',
-      outcome: 'PLACEHOLDER — where it stands today.',
+      challenge: 'Practise splitting an interface into components and passing data between them.',
+      process:
+        'The app keeps the list of contacts in React state. A controlled form adds to it, and each contact is drawn by one card component that receives its details and a remove handler as props.',
+      outcome: 'A finished assignment, live on Vercel. Contacts are kept in memory, so the list resets when the page reloads.',
+    },
+  },
+  {
+    slug: 'portfolio',
+    title: 'This portfolio',
+    summary: 'The site you are on: one field of particles that takes a new shape for each section, and an assistant that can read my code.',
+    tags: ['Web', '3D', 'AI'],
+    thumbnail: '/projects/portfolio-1.jpg',
+    gallery: ['/projects/portfolio-1.jpg', '/projects/portfolio-2.jpg'],
+    mat: 'teal',
+    liveUrl: null,
+    repoUrl: 'https://github.com/Menelik288/portfolio',
+    problem: 'Show the work in a way that is itself a piece of work, and let visitors get real answers without waiting for an email.',
+    solution:
+      'A React site over a single WebGL canvas, with scroll-driven animation and a chat assistant that answers from this site and my public repositories.',
+    stack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Three.js', 'React Three Fiber', 'GSAP', 'Gemini API', 'Vercel'],
+    results: [
+      'About 49,000 particles, reshaped on the graphics card',
+      'Assistant that can draft a message or request a call',
+      'Respects reduced-motion settings and works without WebGL',
+    ],
+    caseStudy: {
+      challenge: 'Fill the page with movement while keeping it readable, quick to load and usable with a keyboard or a phone.',
+      process:
+        'Every shape is stored in one texture, and a shader moves each particle from one shape to the next as sections scroll by. All of the 3D code loads after the first paint, and slower devices get fewer particles. The assistant runs in serverless functions, so its keys never reach the browser.',
+      outcome: 'Live on Vercel, with the code public on GitHub.',
     },
   },
 ]
