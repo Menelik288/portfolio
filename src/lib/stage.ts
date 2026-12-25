@@ -33,6 +33,44 @@ export const stage = {
   /** Pointer in -1..1, y up. */
   pointer: { x: 0, y: 0, seen: false },
   pulse: { id: 0, x: 0, y: 0, power: 0 },
+  /** True once the saucer has loaded and is flying. */
+  ufo: false,
+  /** The astronaut being abducted: when it began (ms) and the element they sit on. */
+  abduction: null as { at: number; el: HTMLElement } | null,
+}
+
+const smooth = (from: number, to: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - from) / (to - from)))
+  return k * k * (3 - 2 * k)
+}
+
+/**
+ * The abduction, in seconds: the saucer flies over, the beam opens, the
+ * astronaut is pulled in, the ship shakes, and they are dropped back out.
+ * Both 3D canvases read this, which keeps them in step. null = not happening.
+ */
+export function abduction() {
+  const a = stage.abduction
+  if (!a) return null
+  const s = (performance.now() - a.at) / 1000
+  const r = a.el.getBoundingClientRect()
+  // Over, or scrolled away from
+  if (s > 8 || !a.el.isConnected || r.top + r.height / 2 < 0) {
+    stage.abduction = null
+    return null
+  }
+  return {
+    beam: s > 1 && s < 7.2,
+    panic: smooth(1.2, 1.6, s) * (1 - smooth(6.6, 7.2, s)),
+    /** 0 in their seat, 1 inside the ship. */
+    lift: smooth(1.7, 3.5, s) * (1 - smooth(5, 6.8, s)),
+    shake: smooth(3.4, 3.6, s) * (1 - smooth(4.8, 5, s)),
+    /** Where the saucer hovers, in client pixels. */
+    x: r.left + r.width / 2,
+    y: Math.max(62, r.top - 26),
+    bottom: r.bottom,
+    size: r.height,
+  }
 }
 
 const ndc = (x: number, y: number) => ({ x: (x / window.innerWidth) * 2 - 1, y: 1 - (y / window.innerHeight) * 2 })

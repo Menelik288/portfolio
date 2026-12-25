@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { stage } from '../lib/stage'
+import { abduction, stage } from '../lib/stage'
 import { glb } from './lib/glbPaths'
 import { fitToSize, tuneMaterials, useClonedModel } from './lib/useModel'
 
@@ -81,6 +81,16 @@ function Saucer({ layer, beam }: Layers) {
       }
     }
 
+    const taking = abduction()
+    if (taking) {
+      scale = clamp(taking.size / 300, 0.6, 1.25)
+      x = taking.x + Math.sin(t * 34) * 5 * taking.shake
+      y = taking.y + Math.cos(t * 41) * 4 * taking.shake
+      lit = taking.beam
+      s.length = damp(s.length, Math.max(taking.bottom - y, 0), 8, dt)
+    }
+    stage.ufo = true
+
     if (!s.ready) Object.assign(s, { x: vw * 0.2, scale, ready: true })
     const px0 = s.x
     s.x = damp(s.x, x, 3.2, dt)
@@ -98,7 +108,7 @@ function Saucer({ layer, beam }: Layers) {
     beam.current.style.transform = `scaleX(${0.4 + s.light * 0.6})`
 
     disc.current.rotation.y = t * 1.1
-    ship.current.rotation.z = damp(ship.current.rotation.z, clamp(-speed / 1400, -0.45, 0.45) + Math.sin(t * 1.3) * 0.04, 6, dt)
+    ship.current.rotation.z = damp(ship.current.rotation.z, clamp(-speed / 1400, -0.45, 0.45) + Math.sin(t * 1.3) * 0.04 + Math.sin(t * 27) * 0.3 * (taking?.shake ?? 0), 6 + 20 * (taking?.shake ?? 0), dt)
   })
 
   return (
@@ -114,6 +124,8 @@ function Saucer({ layer, beam }: Layers) {
  * The saucer. It hangs beside the planet, then shines its beam on whichever
  * project you are looking at: the one under the pointer, or the one in the
  * middle of the screen on a phone. Stops are the [data-ufo] elements.
+ *
+ * Now and then it abducts the astronaut (see abduction() in lib/stage.ts).
  *
  * Its canvas is only as big as the ship and is moved with a CSS transform, so
  * it can fly in front of the page for next to nothing.
