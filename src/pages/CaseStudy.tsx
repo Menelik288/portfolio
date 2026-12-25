@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import Shot from '../components/Shot'
 import Showcase from '../components/Showcase'
 import { PlaceholderTag } from '../components/ui'
 import { projects } from '../data/content'
@@ -63,7 +64,7 @@ export default function CaseStudy() {
         <div className="container-x mt-5 grid gap-5 sm:grid-cols-2">
           {p.gallery.slice(1).map((g) => (
             <div key={g} data-reveal className="aspect-video overflow-hidden rounded-3xl">
-              <img src={g} alt={`${p.title} screenshot`} loading="lazy" className="h-full w-full object-cover object-left-top" />
+              <Shot src={g} alt={`${p.title} screenshot`} sizes="(min-width: 640px) 48vw, 92vw" className="bg-left-top object-left-top" />
             </div>
           ))}
         </div>
@@ -72,7 +73,7 @@ export default function CaseStudy() {
         <div className="container-x mt-5 grid grid-cols-3 gap-3 md:gap-5">
           {p.phones.map((g) => (
             <div key={g} data-reveal className="aspect-[9/19] overflow-hidden rounded-2xl md:rounded-3xl">
-              <img src={g} alt={`${p.title} on a phone`} loading="lazy" className="h-full w-full object-cover object-top" />
+              <Shot src={g} alt={`${p.title} on a phone`} sizes="32vw" className="bg-top object-top" />
             </div>
           ))}
         </div>

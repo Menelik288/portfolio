@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } f
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, CalendarCheck, CheckCircle2 } from 'lucide-react'
 import { booking, projects } from '../../data/content'
+import Shot from '../Shot'
 import { track } from '../../lib/analytics'
 import type { Card, SlotDays } from '../../lib/chatTypes'
 import { isEmail, mailtoLink, sendContact } from '../../lib/contact'
@@ -285,7 +286,7 @@ function ProjectCards({ slugs, onLeave }: { slugs: string[]; onLeave: () => void
     if (!p) return null
     return (
       <article key={slug} className="overflow-hidden rounded-2xl bg-bg">
-        {p.thumbnail && <img src={p.thumbnail} alt="" className="aspect-[2/1] w-full object-cover object-top" />}
+        {p.thumbnail && <div className="aspect-[2/1]"><Shot src={p.thumbnail} alt="" sizes="400px" className="bg-top object-top" /></div>}
         <div className="p-4">
           <h3 className="text-xl font-bold">{p.title}</h3>
           <p className="mt-2 text-muted">{p.summary}</p>

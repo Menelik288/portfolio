@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Project } from '../data/content'
 import { prefersReducedMotion } from '../lib/env'
+import Shot from './Shot'
 
-const frame = 'overflow-hidden rounded-[clamp(8px,0.9vw,14px)] bg-black shadow-[0_24px_60px_-18px_rgb(0_0_0/0.65)]'
+const frame = 'overflow-hidden rounded-[clamp(8px,0.9vw,14px)] shadow-[0_24px_60px_-18px_rgb(0_0_0/0.65)]'
 
 const Phone = ({ src, alt, className = '' }: { src: string; alt: string; className?: string }) => (
-  <span className={`block aspect-[9/19] overflow-hidden rounded-[clamp(12px,1.5vw,22px)] border-[3px] border-[#0b0f0e] bg-black shadow-[0_24px_60px_-18px_rgb(0_0_0/0.7)] md:border-[5px] ${className}`}>
-    <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover object-top" />
+  <span className={`block aspect-[9/19] overflow-hidden rounded-[clamp(12px,1.5vw,22px)] border-[3px] border-[#0b0f0e] shadow-[0_24px_60px_-18px_rgb(0_0_0/0.7)] md:border-[5px] ${className}`}>
+    <Shot src={src} alt={alt} sizes="(min-width: 1024px) 15vw, 35vw" className="bg-top object-top" />
   </span>
 )
 
@@ -14,6 +15,8 @@ const Phone = ({ src, alt, className = '' }: { src: string; alt: string; classNa
 function Wipe({ shots, title }: { shots: string[]; title: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [shot, setShot] = useState(0)
+  // The covered shots are invisible, so lazy loading would only fetch each one as it wipes in
+  const [seen, setSeen] = useState(false)
 
   useEffect(() => {
     const el = ref.current
@@ -23,6 +26,7 @@ function Wipe({ shots, title }: { shots: string[]; title: string }) {
       ([e]) => {
         clearInterval(timer)
         if (!e.isIntersecting) return
+        setSeen(true)
         let i = 0
         timer = window.setInterval(() => {
           i += 1
@@ -55,12 +59,13 @@ function Wipe({ shots, title }: { shots: string[]; title: string }) {
   return (
     <span ref={ref} className="relative block h-full w-full">
       {shots.map((src, i) => (
-        <img
+        <Shot
           key={src}
           src={src}
+          eager={seen}
           alt={i ? '' : `${title} screenshot`}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-left-top transition-[clip-path] duration-700 ease-out-3"
+          sizes="(min-width: 1024px) 50vw, 88vw"
+          className="absolute inset-0 bg-left-top object-left-top transition-[clip-path] duration-700 ease-out-3"
           style={{ clipPath: i <= shot ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)' }}
         />
       ))}
@@ -104,10 +109,10 @@ export default function Showcase({ project: p, narrow = false, className = '' }:
     art = (
       <span className="relative block h-[76%] w-[86%]">
         <span className={`absolute top-0 right-0 block aspect-[16/10] w-[78%] transition-transform duration-700 ease-out-3 group-hover:translate-x-2 group-hover:-translate-y-2 ${frame}`}>
-          <img src={second} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+          <Shot src={second} alt="" sizes="(min-width: 1024px) 28vw, 70vw" className="bg-top object-top" />
         </span>
         <span className={`absolute bottom-0 left-0 block aspect-[16/10] w-[78%] transition-transform duration-700 ease-out-3 group-hover:-translate-x-2 group-hover:translate-y-2 ${frame}`}>
-          <img src={lead} alt={`${p.title} screenshot`} loading="lazy" className="h-full w-full object-cover object-left-top" />
+          <Shot src={lead} alt={`${p.title} screenshot`} sizes="(min-width: 1024px) 28vw, 70vw" className="bg-left-top object-left-top" />
         </span>
       </span>
     )
