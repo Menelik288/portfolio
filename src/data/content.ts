@@ -5,6 +5,9 @@
  * to hide the red "placeholder" tags once everything is filled in.
  */
 
+/** Vite replaces this at build time. The API functions run in plain Node, where import.meta.env does not exist. */
+const DEV = import.meta.env?.DEV ?? false
+
 export const site = {
   name: 'Menelik Alemayehu',
   initials: 'MA',
@@ -13,9 +16,9 @@ export const site = {
   description:
     'Portfolio of Menelik Alemayehu, a software engineer and full-stack developer building web and mobile products with React, React Native, Node.js and PostgreSQL.',
   /** Placeholder tags and placeholder entries show while developing (npm run dev) and are left out of the published build. */
-  showPlaceholderTags: import.meta.env.DEV,
-  /** POST endpoint for the contact form (Formspree, Netlify Forms, your API…). null = the form opens the visitor's email app with the message filled in. */
-  contactEndpoint: null as string | null,
+  showPlaceholderTags: DEV,
+  /** Where the contact form and the chat send messages. api/contact.ts emails them to `contact.email`. */
+  contactEndpoint: '/api/contact',
   /** Put the file in /public and set e.g. '/resume.pdf'. null = button hidden behind a placeholder. */
   resumeUrl: null as string | null,
   contact: {
@@ -28,6 +31,35 @@ export const site = {
     instagram: 'https://instagram.com/bi9ears' as string | null,
   },
 }
+
+/**
+ * Appointments. Create a free cal.com account, connect your calendar, then put
+ * your username here: visitors see your real free times and book them directly.
+ * null = the booking card emails you a request with the time they would like.
+ */
+export const booking = {
+  calUsername: null as string | null,
+  /** The last part of the event link, e.g. cal.com/you/30min */
+  eventSlug: '30min',
+  minutes: 30,
+}
+
+/**
+ * What the chat assistant knows beyond the rest of this file. Add one plain
+ * sentence per fact: rates, availability, time zone, pronouns, education,
+ * how you like to work, remote or on-site, languages, notice period…
+ * It never guesses: anything missing here it offers to pass on to you instead.
+ */
+export const assistantFacts: string[] = [
+  'Menelik is a software engineering student as well as a working full-stack developer.',
+  'Core skills beyond the listed stack: object-oriented programming, data structures and algorithms, software architecture, database normalisation and data modelling, Java Swing, the MERN stack.',
+  'Currently learning: advanced full-stack architecture, enterprise application development, system design, scalable back ends, AI agent development, cloud and deployment.',
+  '2026 goals: ship production-ready applications and ERP software, build practical AI-powered applications, deepen machine learning and system design, contribute to open source.',
+  'Uses AI as a development partner that reasons, writes code and works with tools, not simply as a chatbot.',
+  'Development philosophy: build, learn, break, understand, improve.',
+  'This portfolio is built with React, TypeScript, Vite, Tailwind CSS, React Three Fiber, GSAP and Framer Motion. Its background is one field of about 49,000 particles that reshapes for each section. This assistant runs on Gemini, by Google.',
+  'The Brooke Ethiopia and HKC ERP code is private client work, so it cannot be shown or read.',
+]
 
 export const nav = [
   { label: 'About', hash: 'about' },
@@ -263,7 +295,7 @@ const allProjects: Project[] = [
 ]
 
 /** Entries still marked `placeholder` are only shown in development. */
-export const projects = allProjects.filter((p) => import.meta.env.DEV || !p.placeholder)
+export const projects = allProjects.filter((p) => DEV || !p.placeholder)
 
 const allExperience: { period: string; role: string; org: string; text: string; placeholder?: boolean }[] = [
   {
@@ -287,7 +319,7 @@ const allExperience: { period: string; role: string; org: string; text: string; 
   },
 ]
 
-export const experience = allExperience.filter((e) => import.meta.env.DEV || !e.placeholder)
+export const experience = allExperience.filter((e) => DEV || !e.placeholder)
 
 export const techStack = [
   { group: 'Languages', items: ['JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'C#', 'SQL', 'Unix / Shell'] },

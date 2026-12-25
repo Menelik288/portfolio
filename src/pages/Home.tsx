@@ -19,7 +19,8 @@ export default function Home() {
   // On page refresh or first load, always guarantee scroll starts at the hero section (top).
   // Only scroll to section when the user actively navigates via nav links during their session.
   useEffect(() => {
-    if (isFirstMount.current) {
+    // 'default' is the router's key for the page the visitor arrived on.
+    if (isFirstMount.current && key === 'default') {
       isFirstMount.current = false
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual'

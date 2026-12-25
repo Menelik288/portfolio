@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Assistant from './components/chat/Assistant'
 import Footer from './components/Footer'
 import Nav from './components/Nav'
 import { track } from './lib/analytics'
@@ -70,6 +71,7 @@ export default function App() {
         </motion.main>
       </AnimatePresence>
       <Footer />
+      <Assistant section={location.pathname === '/' ? active : ''} />
     </>
   )
 }

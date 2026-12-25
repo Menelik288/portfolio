@@ -29,8 +29,11 @@ export function useSmoothScroll() {
 }
 
 export function scrollToTarget(target: HTMLElement | number, immediate = false) {
-  if (lenis) lenis.scrollTo(target, { immediate, force: true, duration: 1.6 })
-  else if (typeof target === 'number') window.scrollTo(0, target)
+  if (lenis) {
+    // After a route change Lenis still holds the old page height and would stop short
+    lenis.resize()
+    lenis.scrollTo(target, { immediate, force: true, duration: 1.6 })
+  } else if (typeof target === 'number') window.scrollTo(0, target)
   else target.scrollIntoView()
 }
 

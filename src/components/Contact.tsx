@@ -1,19 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, CheckCircle2, Download, MapPin, Send } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, CheckCircle2, Download, MapPin, Send } from 'lucide-react'
 import { site } from '../data/content'
 import { track } from '../lib/analytics'
+import { openAssistant } from '../lib/assistant'
+import { isEmail, mailtoLink, sendContact, type ContactFields } from '../lib/contact'
 import { pulseAt } from '../lib/stage'
 import { useReveal } from '../lib/useReveal'
 import { Magnetic, PlaceholderTag, SectionHeading } from './ui'
 
-type Fields = { name: string; email: string; message: string }
+type Fields = ContactFields
 const empty: Fields = { name: '', email: '', message: '' }
 
 function validate(v: Fields) {
   const e: Partial<Fields> = {}
   if (v.name.trim().length < 2) e.name = 'Please enter your name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) e.email = 'Please enter a valid email address.'
+  if (!isEmail(v.email)) e.email = 'Please enter a valid email address.'
   if (v.message.trim().length < 10) e.message = 'Please write at least 10 characters.'
   return e
 }
@@ -23,6 +25,7 @@ export default function Contact() {
   const [values, setValues] = useState(empty)
   const [errors, setErrors] = useState<Partial<Fields>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const [website, setWebsite] = useState('')
   const c = site.contact
 
   async function onSubmit(ev: FormEvent<HTMLFormElement>) {
@@ -36,19 +39,7 @@ export default function Contact() {
     }
     setStatus('sending')
     try {
-      if (site.contactEndpoint) {
-        const res = await fetch(site.contactEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(values),
-        })
-        if (!res.ok) throw new Error(String(res.status))
-      } else {
-        // No endpoint configured: hand the message to the visitor's own email app.
-        const subject = encodeURIComponent(`Portfolio enquiry from ${values.name}`)
-        const body = encodeURIComponent(`${values.message}\n\n— ${values.name} (${values.email})`)
-        window.location.href = `mailto:${c.email}?subject=${subject}&body=${body}`
-      }
+      await sendContact({ ...values, name: values.name.trim(), email: values.email.trim(), website })
       track('contact_submit')
       pulseAt(window.innerWidth / 2, window.innerHeight / 2, 2)
       setStatus('sent')
@@ -139,6 +130,9 @@ export default function Contact() {
                 </li>
               )}
             </ul>
+            <button type="button" className="btn btn-primary mt-6 mr-3" onClick={() => openAssistant('booking')}>
+              <CalendarDays size={18} /> Book a call
+            </button>
             {site.resumeUrl ? (
               <a href={site.resumeUrl} download className="btn btn-ghost mt-6">
                 <Download size={18} /> Download résumé
@@ -162,11 +156,9 @@ export default function Contact() {
                   exit={{ opacity: 0 }}
                 >
                   <CheckCircle2 size={56} className="text-accent" />
-                  <h3 className="h-item mt-6">{site.contactEndpoint ? 'Thanks — message received.' : 'Almost there.'}</h3>
+                  <h3 className="h-item mt-6">Thanks, your message is on its way.</h3>
                   <p className="mt-4 max-w-sm text-muted">
-                    {site.contactEndpoint
-                      ? 'I’ll get back to you soon.'
-                      : `Your email app should have opened with the message ready to send. If it didn’t, email ${c.email} directly.`}
+                    I’ll reply to your email soon.
                   </p>
                   <button type="button" className="btn btn-ghost mt-8" onClick={() => setStatus('idle')}>
                     Send another
@@ -179,9 +171,12 @@ export default function Contact() {
                     {field('email', 'Email', { type: 'email', autoComplete: 'email', placeholder: 'you@company.com' })}
                   </div>
                   {field('message', 'Message', { rows: 4, placeholder: 'What are you working on?' })}
+                  {/* Bots fill this in, people never see it */}
+                  <input type="text" name="confirm_topic" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
                   {status === 'failed' && (
                     <p role="alert" className="text-danger">
-                      Something went wrong sending your message. Please try again or email me directly.
+                      That didn’t send. Your message is still here: please try again, or{' '}
+                      <a className="underline" href={mailtoLink(values)}>send it from your own email app</a>.
                     </p>
                   )}
                   <Magnetic>

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll } from 'framer-motion'
-import { Contrast, Menu, X } from 'lucide-react'
+import { Contrast, Menu, MessageCircle, X } from 'lucide-react'
 import { nav, site } from '../data/content'
+import { openAssistant } from '../lib/assistant'
 import { lockScroll } from '../lib/scroll'
 import type { Theme } from '../lib/theme'
 import { Decode } from './ui'
@@ -83,6 +84,17 @@ export default function Nav({ theme, onToggleTheme, active }: { theme: Theme; on
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                openAssistant()
+              }}
+              aria-label="Ask me anything: open chat"
+              className="icon-btn"
+            >
+              <MessageCircle size={20} />
+            </button>
             <button
               type="button"
               onClick={onToggleTheme}
