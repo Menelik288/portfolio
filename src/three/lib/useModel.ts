@@ -56,7 +56,11 @@ export function useClonedModel(key: GlbKey, opts: CloneOpts = {}) {
 
 /** Centre a model on its own bounding box and scale it to `size` units on its longest axis. */
 export function fitToSize(object: THREE.Object3D, size: number) {
+  // Measure it on its own. Once a frame has been drawn, the box would include the parent's scale too
+  const parent = object.parent
+  object.parent = null
   const box = new THREE.Box3().setFromObject(object)
+  object.parent = parent
   const span = box.getSize(new THREE.Vector3())
   const longest = Math.max(span.x, span.y, span.z) || 1
   const centre = box.getCenter(new THREE.Vector3())
